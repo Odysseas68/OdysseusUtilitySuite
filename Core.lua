@@ -1,6 +1,6 @@
 -- Addon   : OdysseusUtilitySuite
 -- File    : Core.lua
--- Version : 2026.10.26
+-- Version : 2026.12.06
 -- Desc    : Namespace, DB init, module defaults, slash commands
 -- ============================================================
 
@@ -38,6 +38,12 @@ f:SetScript("OnEvent", function(self, event, arg1)
         if OdysseusDB.modules.openables == nil then OdysseusDB.modules.openables = true end
         if OdysseusDB.modules.toolbox    == nil then OdysseusDB.modules.toolbox    = true end
         if OdysseusDB.modules.utilities  == nil then OdysseusDB.modules.utilities  = true end
+        if OUS.ForeverFlightMap then
+            if OdysseusDB.modules.foreverFlightMap == nil then OdysseusDB.modules.foreverFlightMap = true end
+            if OdysseusDB.foreverFlightMap == nil then
+                OdysseusDB.foreverFlightMap = OUS.DeepCopyTable(OUS.foreverFlightMapDefaults)
+            end
+        end
 
         OdysseusCharDB = OdysseusCharDB or {}
         OdysseusDB.statsBar = OdysseusDB.statsBar or {
@@ -176,6 +182,11 @@ function OUS.ResetAllSettings()
         toolbox        = true,
         utilities      = true,
     }
+    if OUS.ForeverFlightMap then
+        OdysseusDB.modules.foreverFlightMap = true
+        OdysseusDB.foreverFlightMap = OUS.DeepCopyTable(OUS.foreverFlightMapDefaults)
+        OUS.ForeverFlightMap.ApplySettings()
+    end
 
     OdysseusDB.minimap = {
         hide = false,
@@ -591,6 +602,11 @@ SlashCmdList["ODYSSEUS"] = function(msg)
         OUS.ShowMapInfo()
     elseif cmd == "debug" then
         SlashCmdList["ODYSSEUSDEBUG"]()
+    elseif OUS.ForeverFlightMap and (cmd == "foreverflightmap on" or cmd == "foreverflightmap off") then
+        local enabled = cmd == "foreverflightmap on"
+        if OUS.ForeverFlightMap.SetEnabled(enabled) then
+            print("|cFF00CCFFOdysseus:|r Forever Flight Map " .. (enabled and "enabled." or "disabled."))
+        end
     elseif cmd == "help" then
         if OdysseusHelpFrame then
             if OdysseusHelpFrame:IsShown() then OdysseusHelpFrame:Hide() else OdysseusHelpFrame:Show() end

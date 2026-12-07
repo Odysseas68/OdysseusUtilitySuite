@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path, PureWindowsPath
+import re
 import shutil
 import stat
 import sys
@@ -15,6 +16,12 @@ ADDON = "OdysseusUtilitySuite"
 TOC = ADDON + ".toc"
 STAGING = ROOT / "release" / "staging"
 ASSETS = ROOT / "Tools" / "production_assets.txt"
+LEGAL_DOCUMENTS = (
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "Licenses/Ace3-Style-BSD.txt",
+    "Licenses/LGPL-2.1.txt",
+)
 
 
 def check_tree(path):
@@ -60,14 +67,24 @@ def code_path(name):
     path = source_file(name)
     rel = path.relative_to(ROOT)
     if path.suffix.lower() not in (".lua", ".xml") or not (
-        len(rel.parts) == 1 or rel.parts[0] in ("Config2", "Libs")
+        len(rel.parts) == 1 or rel.parts[0] in ("Config2", "Libs", "Forever")
     ):
         raise ValueError(f"Not approved production code: {name}")
     return path
 
 
+def toc_source(line):
+    """Resolve both supported client annotations while preserving the original TOC."""
+    if "[" not in line and "]" not in line:
+        return line
+    entry = re.fullmatch(r"([^\[\]]+?)[ \t]+\[AllowLoadGameType[ \t]+(?:standard|camelot)\]", line)
+    if not entry:
+        raise ValueError(f"Unsupported or malformed TOC annotation: {line!r}")
+    return entry.group(1)
+
+
 def select_files():
-    """Expand only TOC code, XML Script/Include references and approved media."""
+    """Select TOC/XML dependencies, approved media and required legal documents."""
     selected = {TOC}
 
     def visit(name):
@@ -88,7 +105,7 @@ def select_files():
     for line in source_file(TOC).read_text(encoding="utf-8-sig").splitlines():
         line = line.strip()
         if line and not line.startswith("#"):
-            visit(line)
+            visit(toc_source(line))
     check_tree(ASSETS)
     for line in ASSETS.read_text(encoding="utf-8").splitlines():
         line = line.strip()
@@ -105,6 +122,8 @@ def select_files():
     }
     if not required <= selected:
         raise ValueError("Required production media absent from asset allowlist")
+    for name in LEGAL_DOCUMENTS:
+        selected.add(source_file(name).relative_to(ROOT).as_posix())
     return sorted(selected)
 
 

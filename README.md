@@ -1,10 +1,18 @@
 # Odysseus Utility Suite
 
-**Odysseus Utility Suite** is a modular Quality-of-Life addon for **World of Warcraft Retail** focused on utility, visibility, and clean customization.
+**Odysseus Utility Suite** is a modular Quality-of-Life addon for **World of Warcraft Retail and Forever** focused on utility, visibility, and clean customization.
 
 It combines several standalone tools into one suite while keeping each module independently toggleable from a single Midnight-themed configuration window.
 
 ---
+
+## License
+
+OUS-owned code is licensed under the [MIT License](LICENSE). Bundled libraries and other third-party works retain their own terms. See the [third-party notices](THIRD_PARTY_NOTICES.md) for attribution and library licenses. The v1.1.0 TOC retains its existing metadata. The root license states the grant for OUS-owned code.
+
+## Versioning
+
+Current release version **1.1.0**, build **2026-12-07**. OUS formally adopts Semantic Versioning 2.0.0 with this release. In **MAJOR.MINOR.PATCH**, MAJOR indicates breaking changes to documented compatibility, MINOR indicates compatible features or public API deprecations, and PATCH indicates compatible fixes. [Semantic Versioning 2.0.0 specification](https://semver.org/)
 
 ## Modules
 
@@ -163,6 +171,15 @@ Highlights:
 ---
 
 ### Flight Routing
+
+Forever Flight Map enhances the native taxi panel on Forever in Eastern Kingdoms and Kalimdor. Open **Forever Map** in OUS2 or use the **Forever Flight Map** dashboard card.
+
+- Detailed Blizzard artwork with bounded readiness checks and stock fallback, optional permanent localized zone names, and a flight map legend.
+- Automatic ordinary quest markers with tracking controls, independent Midnight Arcane tooltips, and the nearest known or reachable flight point.
+- Quest direction, native travel guidance with a separately configurable landing segment, and coexistence with the cyan FlightRouting preview and FlightMaster.
+- Three native route visibility policies, **Blizzard Default**, **Restore on Mouse Leave**, and **Clean Idle**.
+
+In v1.1.0, the module defaults on with enhanced artwork, quest markers and interaction, quest tooltips, nearest-flight information, all three quest guidance lines and the legend. Zone names default off and route visibility defaults to Clean Idle. Existing saved settings take precedence. The engine is qualified for Forever 1.60.1.71309. Retail keeps its native flight map. [Compatibility and scoped acceptance](Documentation/OUS_RETAIL_FOREVER_COMPATIBILITY_AUDIT.md#phase-4d-release-follow-up--2026-12-07)
 Enhances taxi destination previews with itinerary sidebar, route hop breakdown, and custom line drawing on the flight map.
 
 ---

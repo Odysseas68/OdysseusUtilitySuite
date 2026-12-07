@@ -33,9 +33,9 @@ local cache = {
 
 -- Returns the current spec ID or nil.
 local function GetCurrentSpecID()
-    local specIndex = GetSpecialization()
+    local specIndex = C_SpecializationInfo.GetSpecialization()
     if not specIndex then return nil end
-    local specID = select(1, GetSpecializationInfo(specIndex))
+    local specID = select(1, C_SpecializationInfo.GetSpecializationInfo(specIndex))
     return specID
 end
 
@@ -73,9 +73,9 @@ local statLabels = {
 
 -- Primary stat name from spec info.
 local function GetPrimaryStatName()
-    local specIndex = GetSpecialization()
+    local specIndex = C_SpecializationInfo.GetSpecialization()
     if not specIndex then return "Strength" end
-    local _, _, _, _, _, primaryStat = GetSpecializationInfo(specIndex)
+    local _, _, _, _, _, primaryStat = C_SpecializationInfo.GetSpecializationInfo(specIndex)
     if primaryStat == 1 then return "Strength"
     elseif primaryStat == 2 then return "Agility"
     elseif primaryStat == 3 then return "Stamina"
@@ -85,9 +85,9 @@ end
 
 -- Primary stat value from spec.
 local function GetPrimaryStatValue()
-    local specIndex = GetSpecialization()
+    local specIndex = C_SpecializationInfo.GetSpecialization()
     if not specIndex then return cache.str end
-    local _, _, _, _, _, primaryStat = GetSpecializationInfo(specIndex)
+    local _, _, _, _, _, primaryStat = C_SpecializationInfo.GetSpecializationInfo(specIndex)
     if primaryStat == 1 then return cache.str
     elseif primaryStat == 2 then return cache.agi
     elseif primaryStat == 3 then return cache.stam

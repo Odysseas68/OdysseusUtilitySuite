@@ -8,6 +8,8 @@ The modular Midnight Arcane interface has replaced the legacy configuration wind
 
 ## Related Documentation
 
+* [Forever Flight Map acceptance](OUS_RETAIL_FOREVER_COMPATIBILITY_AUDIT.md#phase-4d-release-follow-up--2026-12-07) records the Forever-only OUS2 page, General card and scoped native checks.
+
 * `Documentation\ARCHITECTURE.md` — OUS2 architecture, page system, and migration status.
 * `Documentation\TODO_v2.md` — high-level phase tracking and remaining milestones.
 * `Documentation\OUS2_XPBAR_PARITY.md` — engineering checklist and historical implementation record for XP Bar, Reputation, and Delves OUS2 parity, including remaining final review decisions.

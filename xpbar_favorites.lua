@@ -13,6 +13,192 @@ local Session = OUS.XPBarSession
 local xpBar = OUS.xpBarFrame
 local GetFactionDetails = OUS.GetFactionDetails
 
+-- Share the Config scrollbar artwork and input behavior within the two Favorites views.
+local function BuildFavoritesScrollbar(scrollFrame)
+    local T = OUS.Theme
+    local S = T.Scroll
+    local col = T.Colors
+    local slider = CreateFrame("Slider", scrollFrame:GetName() .. "ScrollBar", scrollFrame)
+    scrollFrame.ScrollBar = slider
+    slider:SetWidth(S.trackW)
+    slider:SetPoint("TOPLEFT", scrollFrame, "TOPRIGHT", 6, 0)
+    slider:SetPoint("BOTTOMLEFT", scrollFrame, "BOTTOMRIGHT", 6, 0)
+    slider:SetOrientation("VERTICAL")
+    slider:EnableMouse(true)
+    slider:EnableMouseWheel(true)
+    slider:SetHitRectInsets(-S.hitInset, -S.hitInset, 0, 0)
+    slider:SetFrameLevel(scrollFrame:GetFrameLevel() + 1)
+    slider:SetValueStep(1)
+    slider:SetObeyStepOnDrag(false)
+    slider:SetMinMaxValues(0, 0)
+
+    -- Cropped portrait masks form rounded caps without changing the input geometry.
+    local function CreateCapsule(parent, width, inset, layer, color)
+        local caps = {}
+        for index, point in ipairs({ "TOP", "BOTTOM" }) do
+            local cap = parent:CreateTexture(nil, layer)
+            cap:SetSize(width, width / 2)
+            cap:SetPoint(point, parent, point, 0, index == 1 and -inset or inset)
+            local mask = parent:CreateMaskTexture()
+            mask:SetTexture(S.capMask, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+            mask:SetAllPoints(cap)
+            mask:SetTexCoord(0, 1, (index - 1) / 2, index / 2)
+            cap:AddMaskTexture(mask)
+            cap:SetColorTexture(unpack(color))
+            caps[index] = cap
+        end
+        local middle = parent:CreateTexture(nil, layer)
+        middle:SetPoint("TOPLEFT", caps[1], "BOTTOMLEFT")
+        middle:SetPoint("BOTTOMRIGHT", caps[2], "TOPRIGHT")
+        middle:SetColorTexture(unpack(color))
+        return { caps[1], middle, caps[2] }
+    end
+
+    CreateCapsule(slider, S.railW, 0, "BACKGROUND", col.border)
+    CreateCapsule(slider, S.railW - 2, 1, "BORDER", col.bgDark)
+
+    slider:SetThumbTexture(T.Tex("ScrollThumb"))
+    local thumb = slider:GetThumbTexture()
+    thumb:SetSize(S.trackW, S.thumbH)
+    thumb:SetColorTexture(1, 1, 1, 0)
+    local thumbArt = CreateFrame("Frame", nil, slider)
+    thumbArt:SetAllPoints(thumb)
+    thumbArt:EnableMouse(false)
+    CreateCapsule(thumbArt, S.trackW, 0, "BACKGROUND", col.border)
+    local thumbFill = CreateCapsule(thumbArt, S.trackW - 2, 1, "ARTWORK", col.accent)
+    CreateCapsule(thumbArt, S.shineW, S.shineInset, "OVERLAY", col.highlight)
+    for _, offset in ipairs({ -3, 0, 3 }) do
+        local grip = thumbArt:CreateTexture(nil, "OVERLAY", nil, 1)
+        grip:SetSize(S.trackW - 6, 1)
+        grip:SetPoint("CENTER", thumbArt, "CENTER", 0, offset)
+        grip:SetColorTexture(unpack(col.border))
+    end
+
+    local updating, hovered, pressed, enabled = false, false, false, false
+    local targetOffset, startOffset, wheelElapsed
+    local smoothWrite = false
+
+    -- Discard wheel intent whenever another interaction owns the scroll position.
+    local function StopWheelMotion()
+        targetOffset, startOffset, wheelElapsed = nil, nil, nil
+        slider:SetScript("OnUpdate", nil)
+    end
+
+    -- The capsule follows the transparent native thumb without receiving input.
+    local function UpdateAppearance()
+        local color = col.textDisabled
+        if enabled then
+            color = pressed and col.scrollThumbDragging or (hovered and col.scrollThumbHover or col.accent)
+        end
+        for _, region in ipairs(thumbFill) do region:SetColorTexture(unpack(color)) end
+    end
+
+    -- Consume the native range; do not infer it from the declared child height.
+    local function RefreshScrollbar()
+        if updating then return end
+        updating = true
+
+        local range = math.max(0, scrollFrame:GetVerticalScrollRange())
+        local offset = scrollFrame:GetVerticalScroll()
+        local clamped = math.max(0, math.min(offset, range))
+        local trackHeight = math.max(1, slider:GetHeight())
+        local thumbHeight = math.min(trackHeight, S.thumbH)
+        if thumb:GetHeight() ~= thumbHeight then thumb:SetHeight(thumbHeight) end
+
+        local minValue, maxValue = slider:GetMinMaxValues()
+        if minValue ~= 0 or maxValue ~= range then slider:SetMinMaxValues(0, range) end
+        if slider:GetValue() ~= clamped then slider:SetValue(clamped) end
+        -- Favorites scrolling waits out combat without changing the existing frame guards.
+        if offset ~= clamped and not InCombatLockdown() then scrollFrame:SetVerticalScroll(clamped) end
+        enabled = range > 0 and not InCombatLockdown()
+        slider:SetEnabled(enabled)
+        slider:SetShown(range > 0)
+        if not enabled then pressed = false end
+        UpdateAppearance()
+        updating = false
+    end
+
+    -- Content and geometry changes keep the offset but drop obsolete wheel targets.
+    local function ReconcileScrollbar()
+        StopWheelMotion()
+        RefreshScrollbar()
+    end
+
+    -- One bounded update handler interpolates wheel intent, never native dragging.
+    local function AdvanceWheelMotion(_, elapsed)
+        if not targetOffset or InCombatLockdown() then ReconcileScrollbar(); return end
+        local range = math.max(0, scrollFrame:GetVerticalScrollRange())
+        targetOffset = math.max(0, math.min(targetOffset, range))
+        wheelElapsed = math.min(S.wheelDuration, wheelElapsed + elapsed)
+        local progress = wheelElapsed / S.wheelDuration
+        local eased = 1 - (1 - progress) ^ 3
+        local offset = math.max(0, math.min(startOffset + (targetOffset - startOffset) * eased, range))
+        if scrollFrame:GetVerticalScroll() ~= offset then
+            smoothWrite = true
+            scrollFrame:SetVerticalScroll(offset)
+            smoothWrite = false
+        end
+        if progress >= 1 then StopWheelMotion() end
+    end
+
+    scrollFrame:EnableMouseWheel(true)
+    scrollFrame:SetScript("OnMouseWheel", function(self, delta)
+        if InCombatLockdown() or pressed or not slider:IsShown() then
+            StopWheelMotion()
+            return
+        end
+        local range = math.max(0, self:GetVerticalScrollRange())
+        local current = self:GetVerticalScroll()
+        local step = delta < 0 and S.scrollStep or -S.scrollStep
+        local target = math.max(0, math.min((targetOffset or current) + step, range))
+        if target == current then StopWheelMotion(); return end
+        targetOffset, startOffset, wheelElapsed = target, current, 0
+        if not slider:GetScript("OnUpdate") then slider:SetScript("OnUpdate", AdvanceWheelMotion) end
+    end)
+
+    slider:SetScript("OnValueChanged", function(_, value)
+        if updating or not enabled then return end
+        if InCombatLockdown() then RefreshScrollbar(); return end
+        StopWheelMotion()
+        local range = math.max(0, scrollFrame:GetVerticalScrollRange())
+        local offset = math.max(0, math.min(value, range))
+        if scrollFrame:GetVerticalScroll() ~= offset then scrollFrame:SetVerticalScroll(offset) end
+    end)
+    slider:SetScript("OnMouseWheel", function(_, delta)
+        local handler = scrollFrame:GetScript("OnMouseWheel")
+        if handler then handler(scrollFrame, delta) end
+    end)
+    slider:SetScript("OnEnter", function() hovered = true; UpdateAppearance() end)
+    slider:SetScript("OnLeave", function() hovered = false; UpdateAppearance() end)
+    slider:SetScript("OnMouseDown", function(_, button)
+        if button == "LeftButton" and enabled then
+            StopWheelMotion()
+            pressed = true
+            UpdateAppearance()
+        end
+    end)
+    slider:SetScript("OnMouseUp", function() pressed = false; UpdateAppearance() end)
+    slider:SetScript("OnHide", function()
+        StopWheelMotion()
+        hovered = false
+        pressed = false
+        UpdateAppearance()
+    end)
+    slider:SetScript("OnSizeChanged", ReconcileScrollbar)
+    scrollFrame:HookScript("OnVerticalScroll", function()
+        if not smoothWrite then StopWheelMotion() end
+        RefreshScrollbar()
+    end)
+    scrollFrame:HookScript("OnScrollRangeChanged", ReconcileScrollbar)
+    scrollFrame:HookScript("OnSizeChanged", ReconcileScrollbar)
+    scrollFrame:SetScript("OnShow", ReconcileScrollbar)
+    scrollFrame:HookScript("OnHide", StopWheelMotion)
+    scrollFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
+    scrollFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+    scrollFrame:SetScript("OnEvent", ReconcileScrollbar)
+    RefreshScrollbar()
+end
+
 -- ==========================================
 -- 2. FAVORITES SELECTION FRAME
 -- ==========================================
@@ -59,9 +245,11 @@ fsCancelBtn:SetPoint("RIGHT", fsSaveBtn, "LEFT", -10, 0)
 fsCancelBtn:SetText("Cancel")
 fsCancelBtn:SetScript("OnClick", function() factionSelectFrame:Hide() end)
 
-local fsScroll = CreateFrame("ScrollFrame", "OdysseusFactionScroll", factionSelectFrame, "UIPanelScrollFrameTemplate")
+local fsScroll = CreateFrame("ScrollFrame", "OdysseusFactionScroll", factionSelectFrame)
 fsScroll:SetPoint("TOPLEFT", 15, -45)
 fsScroll:SetPoint("BOTTOMRIGHT", -35, 50)
+-- Build after the later-loaded OUS2 theme is available.
+fsScroll:SetScript("OnShow", BuildFavoritesScrollbar)
 local fsScrollChild = CreateFrame("Frame")
 fsScroll:SetScrollChild(fsScrollChild)
 
@@ -294,7 +482,8 @@ end)
 OUS.favHoverFrame = CreateFrame("Frame", "OdysseusFavRepFrame", UIParent, "BackdropTemplate")
 local favFrame = OUS.favHoverFrame
 favFrame:SetSize(400, 200)
-favFrame:SetFrameStrata("TOOLTIP")
+-- Keep dashboard children below the reputation tooltip's TOOLTIP strata.
+favFrame:SetFrameStrata("FULLSCREEN_DIALOG")
 favFrame:SetBackdrop({ bgFile = "Interface\\ChatFrame\\ChatFrameBackground", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", tile = false, edgeSize = 14, insets = { left = 3, right = 3, top = 3, bottom = 3 }})
 favFrame:SetBackdropColor(0.05, 0.03, 0.08, 0.95)
 favFrame:SetBackdropBorderColor(0.6, 0.2, 0.8, 1)
@@ -337,9 +526,11 @@ local favTitle = favFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSma
 favTitle:SetPoint("TOP", 0, -8)
 favTitle:SetText("|cFFB088FFOdysseus Favorites Dashboard|r")
 
-local favScroll = CreateFrame("ScrollFrame", "OdysseusFavScroll", favFrame, "UIPanelScrollFrameTemplate")
+local favScroll = CreateFrame("ScrollFrame", "OdysseusFavScroll", favFrame)
 favScroll:SetPoint("TOPLEFT", 10, -25)
 favScroll:SetPoint("BOTTOMRIGHT", -30, 10)
+
+favScroll:SetScript("OnShow", BuildFavoritesScrollbar)
 
 local favScrollChild = CreateFrame("Frame")
 favScroll:SetScrollChild(favScrollChild)

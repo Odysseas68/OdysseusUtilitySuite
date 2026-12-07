@@ -1,6 +1,6 @@
 -- Addon   : OdysseusUtilitySuite
 -- File    : Config2\OUS2Config.lua
--- Version : 2026.10.26
+-- Version : 2026.12.06
 -- Desc    : OUS2 main configuration frame — three-panel layout, nav system, page switching
 
 local _, OUS = ...
@@ -42,6 +42,7 @@ local PAGE_ORDER = {
     "Help",
     "Changelog",
 }
+if OUS.ForeverFlightMap then table.insert(PAGE_ORDER, 5, "FlightMapForever") end
 
 -- Pages that appear after the separator in the nav
 local SEPARATOR_BEFORE = { Help = true, Changelog = true }
@@ -52,6 +53,7 @@ local PAGE_LABELS = {
     XPBar           = "XP Bar",
     FlightMaster    = "Flight Master",
     FlightRouting   = "Flight Routing",
+    FlightMapForever = "Forever Map",
     Utilities       = "Utilities",
     Openables       = "Openables",
     StatsBar        = "Stats Bar",

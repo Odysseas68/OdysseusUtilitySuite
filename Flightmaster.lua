@@ -374,6 +374,38 @@ mapTooltip:SetFrameStrata("TOOLTIP")
 mapTooltip:SetSize(180, 65)
 mapTooltip:Hide()
 
+local taxiTooltipButtons = {}
+
+-- Native TaxiFrame buttons need their own hover cleanup after GameTooltip is hidden.
+local function IsTaxiTooltipButton(button)
+    if not TaxiFrame or not TaxiFrame:IsShown() or not button then return false end
+    -- The XML template names TaxiFrame while Lua creation supplies TaxiRouteMap.
+    local parent = button:GetParent()
+    if parent ~= TaxiFrame and parent ~= TaxiRouteMap then return false end
+    local index = button:GetID()
+    if not index or index < 1 or index > NumTaxiNodes()
+        or _G["TaxiButton" .. index] ~= button then return false end
+
+    if not taxiTooltipButtons[button] then
+        local function ClearTaxiHover(self)
+            if self == suppressedTooltipPin then
+                SetSuppressedTooltipPin(nil)
+                mapTooltip:Hide()
+            end
+        end
+        button:HookScript("OnLeave", ClearTaxiHover)
+        button:HookScript("OnHide", ClearTaxiHover)
+        taxiTooltipButtons[button] = true
+    end
+    return true
+end
+
+-- Setting changes relinquish retained hover presentation without replaying native handlers.
+function OUS.ClearFlightMapTooltip()
+    SetSuppressedTooltipPin(nil)
+    mapTooltip:Hide()
+end
+
 -- FlightMap is load-on-demand; install the secure leave hook before its pins are created.
 local function HookFlightMapTooltipLeave()
     local pinMixin = _G.FlightMap_FlightPointPinMixin
@@ -541,9 +573,10 @@ local function UpdateCustomFlightTooltip()
     local pinMixin = _G.FlightMap_FlightPointPinMixin
     local validTooltipPin = flightMapLeaveHooked and tooltipOwner and tooltipOwner.taxiNodeData ~= nil
         and tooltipOwner.OnMouseLeave == pinMixin.OnMouseLeave
+    local validTooltipOwner = validTooltipPin or IsTaxiTooltipButton(tooltipOwner)
 
-    -- Only a valid FlightMap pin update can supersede an actively suppressed pin.
-    if suppressedTooltipPin and OdysseusDB.flightSettings.hideBlizzardTooltip == true and not validTooltipPin then
+    -- Only a recognized taxi owner can supersede an actively suppressed hover.
+    if suppressedTooltipPin and OdysseusDB.flightSettings.hideBlizzardTooltip == true and not validTooltipOwner then
         return
     end
 
@@ -686,7 +719,7 @@ local function UpdateCustomFlightTooltip()
     mapTooltip:ClearAllPoints()
 
     local hideBlizzardTooltip = OdysseusDB.flightSettings.hideBlizzardTooltip == true
-        and validTooltipPin
+        and validTooltipOwner
     if not hideBlizzardTooltip and GameTooltip and GameTooltip:IsShown() then
         mapTooltip:SetPoint("TOP", GameTooltip, "BOTTOM", 0, -2)
     else
@@ -697,7 +730,7 @@ local function UpdateCustomFlightTooltip()
     mapTooltip:Show()
 
     if hideBlizzardTooltip then
-        -- GameTooltip cleanup does not prove this FlightMap pin's hover has ended.
+        -- GameTooltip cleanup does not prove the recognized taxi hover has ended.
         SetSuppressedTooltipPin(tooltipOwner, rawDest)
         GameTooltip:Hide()
     end

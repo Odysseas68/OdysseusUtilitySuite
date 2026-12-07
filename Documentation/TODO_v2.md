@@ -1,5 +1,7 @@
 # OUS2 TODO
 
+Forever Flight Map functional and visual configuration acceptance is complete for the sampled sessions. The master defaults on in v1.1.0 and the page offers three native route policies. [Compatibility and scoped acceptance](OUS_RETAIL_FOREVER_COMPATIBILITY_AUDIT.md#phase-4d-release-follow-up--2026-12-07)
+
 ## Phase 1 — Foundation COMPLETE
 
 ### Frame System
@@ -526,17 +528,25 @@ Exit Criteria:
 - Shared UI patterns stabilized.
 - No known architectural debt blocking Phase 6.
 
-## Release Prerequisites — Next Release Not Yet Prepared
+## v1.1.0 release checkpoint
 
-These five activities are required before the next release; no new version or build date is selected by this checklist.
+- [x] Synchronize TOC version, build date, Interface and the TOC-backed OUS2 General display.
+- [x] Add matching release entries to the in-game and repository changelogs.
+- [x] Record scoped production acceptance and the new fresh-account defaults.
+- [x] Record the final native release smoke test (8/8 Forever, 6/6 Retail). Combined native checklist coverage reached 88/88, with separate visual acceptance.
+- [x] Support conditional TOC entries and TOC-driven `Forever/` code selection in the universal Retail/Forever packager.
+- [x] Correct tracked `Libs/` capitalization and add explicitly selected third-party notices and license texts.
+- [x] Record the operator's v1.1.0 licensing decision and the residual uncertainty in the [dependency release record](THIRD_PARTY_DEPENDENCIES.md).
+- [ ] Obtain separate staging and ZIP approval for the revised package.
 
-* [ ] Update the addon Version in `OdysseusUtilitySuite.toc`.
-* [ ] Update/verify the OUS2 General version display against TOC metadata.
-* [ ] Update/verify the OUS2 General build date; coordinate TOC `X-Build-Date` with that display.
-* [ ] Update the in-game OUS2 Changelog.
-* [ ] Update `CHANGELOG.md` with the same release substance.
+## Deferred Forever work
 
-General reads Version and X-Build-Date from the TOC; there are no separate current-version/build literals to invent. Lua source-header dates are separate. Release metadata and changelog edits are deferred to an authorized release task.
+- Audit existing modules on Forever after release, starting with the reported Fishing Tracker differences. Prefer shared compatibility fixes where practical.
+- Research cursor-centered mouse-wheel zoom, pan and reset for the flight map. Keep map elements synchronized, native buttons interactive and the legend stationary.
+- Investigate optional undiscovered flight points. Verify discovery, faction and neutral semantics before designing informational markers outside travel and reachable-route calculations.
+- Defer faction-colored zone names until a reliable whole-zone absolute territory source exists.
+- Research Forever-specific flight timing and routing databases separately.
+- Complete Horde multi-destination acceptance and deeper taint investigation.
 
 ## Documentation Reconciliation — 2026-10-26
 

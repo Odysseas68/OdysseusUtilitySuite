@@ -1014,4 +1014,14 @@ OUS.FactionData = {
         paragonQuestID = 94492,
         rewardNPC = { mapID = 2444, x = 39.3, y = 80.9, npcName = "Thraxadar" },
     },
+    [2836] = {
+        name = "The Labyrinth of Kindo'jan",
+        isParagon = false,
+        rewardNPC = { mapID = 2393, x = 52.7, y = 77.8, npcName = "Naleidea Rivergleam" },
+    },
+    [2838] = {
+            name = "Aqir Research Enclave",
+            isParagon = false,
+            rewardNPC = { mapID = 2393, x = 39.6, y = 80.2, npcName = "Matildeux Osril" },
+        },
 }

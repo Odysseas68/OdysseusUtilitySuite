@@ -2,11 +2,11 @@
 
 ## Project Overview
 
-Odysseus Utility Suite (OUS) is a modular World of Warcraft Retail addon for Retail Midnight 12.0+.
+Odysseus Utility Suite (OUS) is a modular addon supporting World of Warcraft Retail and World of Warcraft Forever through one shared codebase, developed in the Retail Midnight 12.0+ context.
 
 It combines quality-of-life utility tools into a single addon suite. OUS2 is the sole production configuration framework: `/ous` opens OUS2 and `/ous2` remains an alias.
 
-**Declared WoW Interfaces:** `120000, 120001, 120005, 120007, 120105` (production TOC is authoritative)
+**Declared WoW Interfaces:** `120107, 16001` (production TOC is authoritative)
 **SavedVariables:** `OdysseusDB` and `OdysseusFishingDB` account-wide; `OdysseusCharDB` per-character
 **Namespace pattern:** `local addonName, OUS = ...`
 **Shared namespace:** all exported functions, module state, defaults, and shared helpers live on the `OUS` table.
@@ -40,8 +40,8 @@ When multiple valid solutions exist:
 
 Never violate these rules:
 
-- Use WoW Retail 12.0+ APIs only.
-- Preserve the production TOC's supported Interface metadata; verify APIs against the intended Retail source baseline.
+- Use native Blizzard APIs and behavior verified for the intended Retail and Forever builds; restrict client-specific features through verified conditional loading.
+- Preserve the production TOC's supported Interface metadata; verify relevant API contracts, secret-value restrictions and behavior against each affected client baseline.
 - Do not use deprecated APIs.
 - Do not infer WoW API signatures from Classic examples, old addon code, or model memory.
 - Avoid taint and protected-call issues.
@@ -104,7 +104,7 @@ Before implementing compatibility code:
 
 ## API Verification Order
 
-Before implementing unfamiliar or uncertain Retail API usage, verify in this order:
+Before implementing unfamiliar or uncertain Retail or Forever API usage, verify in this order:
 
 1. Project-local skills:
    - `.github/skills/ous-wow-retail-api-check/SKILL.md`
@@ -112,11 +112,11 @@ Before implementing unfamiliar or uncertain Retail API usage, verify in this ord
    - the relevant module-specific skill under `.github/skills/`
    - `.github/skills/ous-minimal-addon-patch/SKILL.md`
 
-2. External engineering reference workspace:
-   - `D:\WoWDev\Reference\Blizzard\wow-ui-source\`
+2. Read-only local Blizzard source mirrors in the external engineering reference workspace:
+   - Retail: `D:\WowDEV\Reference\Blizzard\wow-ui-source\`
+   - Forever: `D:\WowDEV\Reference\Blizzard\wow-ui-source-forever\`
 
-3. Blizzard generated API docs inside the local Gethe mirror:
-   - `D:\WoWDev\Reference\Blizzard\wow-ui-source\Interface\AddOns\Blizzard_APIDocumentationGenerated\`
+3. Blizzard generated API docs under `Interface\AddOns\Blizzard_APIDocumentationGenerated\` in each affected client mirror.
 
 4. Local modern addon comparison:
    - `d:\Program Files\Blizzard\World of Warcraft\_retail_\Interface\AddOns\EnhanceQoL\`
@@ -124,7 +124,7 @@ Before implementing unfamiliar or uncertain Retail API usage, verify in this ord
 5. External reference only when needed:
    - JBurlison/WoWAddonAPIAgents patterns
 
-When using `wow-ui-source`, prefer `D:\WoWDev\Reference\Blizzard\wow-ui-source` and Blizzard-generated API documentation for function signatures, event payloads, and secret predicate status. The engineering workspace lives outside the World of Warcraft installation. Do not create addon-local `Reference` directories or NTFS junctions from the WoW installation into `D:\WoWDev`; Battle.net may recursively traverse junction targets during Update and Scan & Repair.
+Use the matching local mirror and Blizzard-generated API documentation for function signatures, event payloads, and secret predicate status. Verify the source build/version before relying on it; when a change can affect both clients, verify the relevant contracts against both mirrors. Do not clone, download or modify these source trees. The engineering workspace lives outside the World of Warcraft installation. Do not create addon-local `Reference` directories or NTFS junctions from the WoW installation into `D:\WoWDev`; Battle.net may recursively traverse junction targets during Update and Scan & Repair.
 
 ---
 
@@ -156,9 +156,12 @@ The TOC order is strict. Do not reorder unless explicitly instructed.
 16. `xpbar_core.lua` — XP/rep frames and transient session state
 17. `xpbar_sessionstats.lua` — Session Stats tracking/display APIs
 18. `xpbar_engine.lua` — XP/rep tracking logic
-19. `xpbar_delves.lua` — Delves companion tracking
+19. `xpbar_delves.lua` — Delves companion tracking; Retail-only (`[AllowLoadGameType standard]`)
 20. `xpbar_favorites.lua` — favorite rep pinning
 21. `FlightRouting.lua` — taxi map route rendering
+
+    `Forever\FlightMapForever.lua` follows FlightRouting as a Forever-only engine with `[AllowLoadGameType camelot]`.
+
 22. `AutoRemount.lua` — auto remount engine
 23. `StatsBar.lua` — stats bar engine
 24. `Openables.lua` — openables button engine
@@ -180,7 +183,7 @@ The TOC order is strict. Do not reorder unless explicitly instructed.
 40. `Config2\OUS2Page_FasterLoot.lua`
 41. `Config2\OUS2Page_Toolbox.lua`
 42. `Config2\OUS2Page_XPBar.lua`
-43. `Config2\OUS2Page_Delves.lua`
+43. `Config2\OUS2Page_Delves.lua` — Retail-only (`[AllowLoadGameType standard]`)
 44. `Config2\OUS2Page_Help.lua`
 45. `Config2\OUS2Page_Changelog.lua`
 
@@ -189,6 +192,15 @@ OUS2 theme and shell files load after the module engines and standalone Help UI.
 ---
 
 ## Core Architecture Rules
+
+### Retail / Forever Conditional Loading
+
+- Prefer one shared implementation for Retail and Forever. Use verified native game-type conditional TOC loading for modules unsupported on a client; do not infer client type solely from `WOW_PROJECT_ID`.
+- Guard optional module exports in shared callers and omit navigation when the corresponding engine is unavailable. Preserve TOC ordering and existing SavedVariables.
+- Delves is the current example: `xpbar_delves.lua` and `Config2\OUS2Page_Delves.lua` use `[AllowLoadGameType standard]`; shared XP Bar callers guard Delves exports and the XP Bar hub omits Delves navigation on Forever.
+- Place Forever-exclusive production engines, support files and future databases under `Forever/`. Keep OUS2 configuration pages under `Config2/` and disposable probes and evidence under `Documentation/Research/`.
+- The Forever Flight Map engine loads after shared FlightRouting with `[AllowLoadGameType camelot]`. Guard its exports from shared code and keep the shared FlightMaster and FlightRouting engines independent.
+- Keep detailed compatibility findings, recorded build baselines and native checklists in [the Retail / Forever compatibility audit](Documentation/OUS_RETAIL_FOREVER_COMPATIBILITY_AUDIT.md).
 
 ### Namespace
 
@@ -378,6 +390,7 @@ XPBar
 Delves
 FlightMaster
 FlightRouting
+FlightMapForever
 Utilities
 Openables
 StatsBar
@@ -652,7 +665,7 @@ BuffBars remains a research candidate, not an implemented OUS module. Follow [th
 
 Use this checklist:
 
-1. Create the new module file in the addon root unless a restructure is explicitly approved.
+1. Create shared module engines in the addon root. Place Forever-exclusive engines under `Forever/`.
 2. Use `local addonName, OUS = ...`.
 3. Add the module toggle default in `Core.lua` inside the `ADDON_LOADED` defaults block.
 4. If the module has account-wide settings, initialize under `OdysseusDB.<moduleKey>`.
@@ -699,6 +712,20 @@ Avoid documentation-only churn for cosmetic or internal changes.
 
 ---
 
+## Versioning Policy
+
+OUS adopts [Semantic Versioning 2.0.0](https://semver.org/) beginning with v1.1.0. Recommend the increment that matches the actual release scope.
+
+- **MAJOR** for backward-incompatible changes to the supported public API or documented OUS compatibility contract. Reset MINOR and PATCH to zero.
+- **MINOR** for backward-compatible new functionality or deprecation of public API functionality. Reset PATCH to zero.
+- **PATCH** for backward-compatible bug fixes.
+
+The OUS compatibility contract extends the SemVer public API concept to cover documented public integration interfaces, documented slash commands, supported SavedVariables compatibility, documented configuration contracts, and explicitly supported client compatibility. Private Lua implementation details carry no compatibility guarantee unless the project documents them as public.
+
+Assign or increment a release version only with explicit operator approval. Use pre-release identifiers only with explicit approval. Treat WoW TOC Interface numbers independently from the addon release version and retain separate `X-Build-Date` metadata. Preserve historical version references.
+
+Published release contents are immutable. Publish corrections under a new, explicitly approved release version.
+
 ## Release Metadata Synchronization
 
 For future CHANGELOG.md release entries, use `### 🪄 Added`, `### 🛠️ Changed`, `### 🐛 Fixed`, and `### 🗒️ Notes` for the categories present. Keep the in-game changelog plain-text compatible; emoji are not required there because WoW font support is unreliable.
@@ -743,6 +770,8 @@ When producing code for the user to paste manually:
 - Keep validation proportional to the changed boundary. For Lua edits, distinguish Lua 5.1 syntax checks, targeted LuaCheck results and warning baselines, deterministic checks, and native WoW acceptance.
 - Label source facts, inferences, historical offline results and user-reported runtime observations separately. Mocks do not establish native geometry, protected-call behavior, secret-value semantics or taint safety.
 - Bound runtime claims to the actual reported scenarios. Combat exit is not general permission for protected writes; preserve deferred-safe updates and verify native combat/recovery behavior when relevant.
+- Source compatibility does not establish full runtime compatibility. Test relevant changes in both Retail and Forever, recording the actual client build, character level/class, settings and observed conditions/results. Keep untested scenarios explicitly pending; error-free startup does not establish broad compatibility.
+- Use [the Retail / Forever compatibility audit](Documentation/OUS_RETAIL_FOREVER_COMPATIBILITY_AUDIT.md) for detailed findings and native validation status rather than duplicating its module matrix or checklists here.
 
 ## Standalone Lua 5.1 Validation
 
@@ -806,7 +835,7 @@ Rules:
 - Verify event payloads.
 - Verify nil/delayed/loading cases.
 - Verify combat lockdown or taint risk.
-- Verify secret predicate status in local `wow-ui-source`.
+- Verify secret predicate status in the matching local source mirror; check both mirrors when both clients can be affected.
 - Do not infer signatures from memory.
 - Prefer modern `C_` namespace APIs when they are the Retail-safe path.
 - Call out uncertainty explicitly.

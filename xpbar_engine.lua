@@ -678,7 +678,7 @@ function OUS.UpdateBar()
         RenderXPBar(db, playerLevel, maxExpansionLevel)
     end
 
-    OUS.UpdateDelveBar()
+    if OUS.UpdateDelveBar then OUS.UpdateDelveBar() end
 end
 
 -- ==========================================

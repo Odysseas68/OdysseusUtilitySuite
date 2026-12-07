@@ -1329,8 +1329,13 @@ local function CreateHubCard(info, index)
     end)
 end
 
-for index, info in ipairs(cardData) do
-    CreateHubCard(info, index)
+-- The TOC omits the Delves engine on Forever; keep unsupported navigation absent.
+local cardIndex = 0
+for _, info in ipairs(cardData) do
+    if not info.isDelves or OUS.UpdateDelveBar then
+        cardIndex = cardIndex + 1
+        CreateHubCard(info, cardIndex)
+    end
 end
 
 local globalChild = CreateChildView(

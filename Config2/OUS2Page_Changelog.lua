@@ -1,6 +1,6 @@
 -- Addon   : OdysseusUtilitySuite
 -- File    : Config2\OUS2Page_Changelog.lua
--- Version : 2026.10.26
+-- Version : 2026.12.07
 -- Desc    : OUS2 compact read-only release notes viewer
 -- ================================================
 
@@ -33,6 +33,28 @@ local CHANGELOG_SOURCE = [=[
 # Changelog
 
 All notable changes to **Odysseus Utility Suite** will be documented in this file.
+
+## [Version 1.1.0 - 2026-12-07]
+
+### Added
+- Forever Flight Map enhances the native taxi map in Eastern Kingdoms and Kalimdor with detailed Blizzard artwork, optional permanent localized zone names and a map legend. Artwork readiness checks are bounded and stock artwork stays available.
+- Ordinary quest markers show automatically. Hover for an independent Midnight Arcane quest tooltip, the nearest known or reachable flight point, quest direction, native travel guidance and an independently configurable landing-to-quest line. Interact with markers to track or untrack quests.
+- Open Forever Map in OUS2 or use the Forever Flight Map card on General. Choose Blizzard Default, Restore on Mouse Leave or Clean Idle. The enhancements coexist with FlightMaster and the cyan FlightRouting preview and are exclusive to Forever.
+
+### Changed
+- Forever Flight Map defaults to enabled with Clean Idle. Artwork, quest markers and interaction, tooltips, nearest-flight information, all three quest guidance lines and the legend default on. Zone names default off. Existing saved choices are preserved.
+- Retail and Forever now use Interface 120107 and 16001, respectively. Delves remains available on Retail and is omitted from the Forever XP Bar hub.
+- XP Bar Favorites uses themed scrollbars in the faction chooser and dashboard, with reputation tooltips above the dashboard. Added reputation metadata for The Labyrinth of Kindo'jan and Aqir Research Enclave.
+- Updated bundled Retail flight-node and route records, including Tokka's Landing and the Labyrinth.
+
+### Fixed
+- FlightMaster: fixed Hide Blizzard Tooltip for native Forever TaxiFrame buttons while preserving Retail FlightMap behavior. Changing the option clears the retained OUS tooltip.
+- Stats Bar uses the namespaced specialization API for specialization and primary-stat lookups.
+
+### Notes
+- Scoped Forever and Retail production checks passed. Horde testing covered one discovered flight point. Multi-destination Horde routing and broader combat and compatibility cases remain open.
+
+---
 
 ## [Version 1.0.9 - 2026-10-26]
 

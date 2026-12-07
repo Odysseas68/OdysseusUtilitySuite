@@ -10,6 +10,8 @@ OUS2 is the primary configuration and UI framework for OUS. The legacy `/ous` co
 
 ## Current Status
 
+Forever Flight Map has a camelot-only engine under `Forever/` and a camelot-only OUS2 page under `Config2/`. Shared callers check that the engine exists. Init supplies defaults for absent preferences and preserves saved choices. [Compatibility and scoped acceptance](OUS_RETAIL_FOREVER_COMPATIBILITY_AUDIT.md#phase-4d-release-follow-up--2026-12-07)
+
 Phase 4 module-page migration and the legacy configuration retirement are complete. Final user runtime validation passed with the legacy files absent and OUS2 active.
 
 Phase 5.6 parity is complete for Auto Remount, Stats Bar, Fishing Tracker, Openables, Utilities, Help, and Changelog. Remaining XP Bar, Reputation, and Delves parity work is tracked separately in `Documentation\OUS2_XPBAR_PARITY.md`; do not duplicate that checklist here.

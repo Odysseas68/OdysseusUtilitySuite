@@ -1,6 +1,6 @@
 -- Addon   : OdysseusUtilitySuite
 -- File    : Config2\OUS2Page_General.lua
--- Version : 2026.10.09
+-- Version : 2026.12.06
 -- Desc    : OUS2 General dashboard layout and module navigation
 -- =========================================
 
@@ -32,6 +32,20 @@ local MODULES = {
     { name = "Future Reserved", detail = "Coming in a future update",       icon = "IconComingSoon"},
     { name = "Future Reserved", detail = "Coming in a future update",       icon = "IconComingSoon"},
 }
+
+-- Fill a reserved slot on Forever and keep the flight tools together.
+if OUS.ForeverFlightMap then
+    for index, moduleInfo in ipairs(MODULES) do
+        if not moduleInfo.pageKey then
+            table.remove(MODULES, index)
+            table.insert(MODULES, 4, {
+                name = "Forever Flight Map", detail = "Enhanced map and quest guidance",
+                icon = "IconFlightRouting", pageKey = "FlightMapForever",
+            })
+            break
+        end
+    end
+end
 
 local function SetTextColor(fontString, color)
     fontString:SetTextColor(color[1], color[2], color[3], color[4])

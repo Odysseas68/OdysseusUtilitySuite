@@ -13,6 +13,14 @@ Perform only the release phase the user requests. This skill is guidance, not pe
 - Confirm the requested version, build date, expected branch/commit and intended deliverable before dependent actions. Do not invent dates, versions or test results. Respect the feature freeze and preserve unrelated work.
 - Compare changes with the last released source and later implementation records. Separate new functionality, fixes, dependency maintenance, historical acceptance, unverified boundaries and deferred work. Do not reopen completed migration or approved visuals without evidence.
 
+### 1.1. Semantic Versioning
+
+Follow the authoritative [Versioning Policy in AGENTS.md](../../../AGENTS.md#versioning-policy). Recommend MAJOR for backward-incompatible public API or documented compatibility changes, MINOR for backward-compatible functionality or public API deprecation, and PATCH for backward-compatible fixes. Reset MINOR and PATCH when incrementing MAJOR, and reset PATCH when incrementing MINOR.
+
+Assign or increment a version or use a pre-release identifier only with explicit operator approval. Keep the approved addon version independent of the TOC Interface and retain separate `X-Build-Date` metadata and historical version references. Published release contents are immutable. Corrections require a new approved release version.
+
+Semantic Versioning grants no authorization to stage, commit, push, package, tag, or publish. Each applicable authorization checkpoint still applies.
+
 ## 2. Optional database maintenance
 
 `FlightData.lua`, `Odysseus_RoutingDB.lua` and `OpenablesDB.lua` are production databases. FlightData has an existing user-controlled script workflow: never discover and run update scripts automatically. Update a database only when explicitly requested; preserve its schema, existing compatibility and behavior. Validate the affected Lua and relevant functionality before including an authorized update in the release.
@@ -45,6 +53,10 @@ Run the second command only after the dry-run passes. It replaces its fixed stag
 
 Use the TOC's direct Lua/XML entries and transitive XML Script/Include dependencies, including embedded libraries. Assets come from the explicit approved TGA list. Verify required source paths, capitalization and dependency existence; reject escaping paths and external symlink/reparse traversal.
 
+Build one universal Retail/Forever package. Resolve the file paths of TOC entries annotated with `[AllowLoadGameType standard]` or `[AllowLoadGameType camelot]` and preserve the original TOC bytes so WoW applies those restrictions at load time. Qualified Lua/XML files under `Forever/` enter the package through the TOC or its XML dependencies.
+
+Verify bundled dependency versions and applicable redistribution terms against version-specific upstream evidence. Preserve upstream notices and include the required license texts and attribution in the explicit legal-document allowlist in `Tools/package_release.py`. Validate legal files with the same path and manifest checks as runtime files. Assess dependency evidence proportionately. In the [dependency release record](../../../Documentation/THIRD_PARTY_DEPENDENCIES.md), record verified license obligations, upstream distribution instructions, and any residual uncertainty. Obtain and record an explicit release-specific operator decision before proceeding with residual uncertainty. Such a decision neither changes applicable terms nor authorizes proceeding against known incompatible terms or explicit redistribution prohibitions. Preserve all separate release authorization checkpoints.
+
 Compare actual staged membership, sizes and hashes with the manifest and production sources. Check for stale or unexpected files. Derive counts from the approved current inputs; no historical count is a permanent requirement. Investigate differences instead of changing the allowlist merely to hit a number. New runtime assets require explicit review of their references and allowlist inclusion.
 
 ## 5. Git and distribution boundaries
@@ -75,6 +87,8 @@ Create a ZIP only when archive generation is authorized and staged-manifest vali
 Before authorized staging, inventory tracked modifications/deletions and non-ignored untracked files once. Review focused diffs, isolate unrelated work and propose the exact path/status list. Explicitly include new runtime assets and tooling. Honor authorized deletions; do not restore retired guidance or assume every dirty file belongs in the release.
 
 Run `git diff --check`. Stage only the agreed paths, never `git add -A` or `git add .`. Require a known index baseline; stop on unexpected pre-staged content. Inspect staged names/statuses and content, run `git diff --cached --check`, and verify indexed metadata, changelogs, dependencies and assets. Stop if the index differs from the agreed scope. Read-only review does not authorize staging.
+
+Require exact path spelling and capitalization for all production files in the prospective Git tree, including unchanged dependencies. Compare worktree, staging, and ZIP contents byte-for-byte. For Git blobs, verify normalized content under existing effective attributes and config. Account for each text-normalization difference and reject all unexplained differences. Preserve Git settings and source line endings.
 
 ## 9. Commit and push checkpoints
 

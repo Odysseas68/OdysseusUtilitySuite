@@ -1,9 +1,9 @@
-## Interface: 120000, 120001, 120005, 120007, 120105
+## Interface: 120107, 16001
 ## Title: Odysseus Utility Suite
 ## Notes: A modular suite of quality-of-life tools for WoW Retail 12.0+ (Midnight). Includes XP/Rep tracking, Flight Master timing, Auto Remount, Stats Bar, Openables, Fishing Tracker, Faster Loot, and a Toolbox icon bar — all in one Midnight-themed UI.
 ## Author: Odysseus68
-## Version: 1.0.9
-## X-Build-Date: 2026.10.26
+## Version: 1.1.0
+## X-Build-Date: 2026.12.07
 ## X-Category: Interface Enhancements
 ## X-Website: https://github.com/Odysseas68/OdysseusUtilitySuite
 ## X-License: All Rights Reserved
@@ -46,9 +46,10 @@ Fishingtracker.lua
 xpbar_core.lua
 xpbar_sessionstats.lua
 xpbar_engine.lua
-xpbar_delves.lua
+xpbar_delves.lua [AllowLoadGameType standard]
 xpbar_favorites.lua
 FlightRouting.lua
+Forever\FlightMapForever.lua [AllowLoadGameType camelot]
 AutoRemount.lua
 StatsBar.lua
 Openables.lua
@@ -75,9 +76,10 @@ Config2\OUS2Page_AutoRemount.lua
 Config2\OUS2Page_FishingTracker.lua
 Config2\OUS2Page_FlightMaster.lua
 Config2\OUS2Page_FlightRouting.lua
+Config2\OUS2Page_FlightMapForever.lua [AllowLoadGameType camelot]
 Config2\OUS2Page_FasterLoot.lua
 Config2\OUS2Page_Toolbox.lua
 Config2\OUS2Page_XPBar.lua
-Config2\OUS2Page_Delves.lua
+Config2\OUS2Page_Delves.lua [AllowLoadGameType standard]
 Config2\OUS2Page_Help.lua
 Config2\OUS2Page_Changelog.lua

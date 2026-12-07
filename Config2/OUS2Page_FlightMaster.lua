@@ -430,6 +430,7 @@ tooltipCheckbox = CreateCheckboxRow(
         if not db then return end
 
         db.showTooltips = not db.showTooltips
+        if OUS.ClearFlightMapTooltip then OUS.ClearFlightMapTooltip() end
         Refresh()
     end
 )
@@ -443,6 +444,7 @@ hideBlizzardTooltipCheckbox = CreateCheckboxRow(
         if not db then return end
 
         db.hideBlizzardTooltip = not db.hideBlizzardTooltip
+        if OUS.ClearFlightMapTooltip then OUS.ClearFlightMapTooltip() end
         Refresh()
     end
 )

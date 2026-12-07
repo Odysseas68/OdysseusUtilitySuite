@@ -1,14 +1,9 @@
--- ============================================================
 -- Addon   : OdysseusUtilitySuite
 -- File    : Odysseus_RoutingDB.lua
--- Version : 2026.10.09
+-- Version : 2026.10.26
 -- Desc    : Taxi node names and route database
--- ============================================================
-
--- ==========================================
--- ODYSSEUS AUTO-GENERATED ROUTING DATABASE
--- ==========================================
-local _, OUS = ...
+-- ================================================
+local addonName, OUS = ...
 
 OUS.TaxiNodes = {
     [1] = "Northshire Abbey",
@@ -978,6 +973,7 @@ OUS.TaxiNodes = {
     [3162] = "Untethered Space",
     [3163] = "Ruins of Yaathron",
     [3164] = "Hosaas' Rest",
+    [3168] = "Tokka's Landing",
     [3170] = "Collapsar",
     [3171] = "Deep Well",
     [3172] = "Exposed Vein",
@@ -989,6 +985,34 @@ OUS.TaxiNodes = {
     [3194] = "Har'kuai",
     [3195] = "Har'alnor",
     [3196] = "Har'mara",
+    [3268] = "The Devouring Ingress",
+    [3269] = "Void Acropolis",
+    [3270] = "Steam Ravine",
+    [3278] = "Sporeforge",
+    [3279] = "Nexus Port",
+    [3280] = "Extraction Coast",
+    [3285] = "Amani Foothold",
+    [3286] = "Eastern Entrance",
+    [3288] = "Amani Foothold",
+    [3300] = "Labyrinth, Chamber of Rites",
+    [3301] = "Labyrinth, Entrance to The Reliquary",
+    [3304] = "Labyrinth, The Reliquary",
+    [3305] = "Labyrinth, Entrance to Halazzi's Lair",
+    [3306] = "Labyrinth, Halazzi's Lair",
+    [3307] = "Labyrinth, Entrance to The Central Chamber",
+    [3308] = "Labyrinth, Central Chamber",
+    [3309] = "Labyrinth, Entrance to The Catacombs",
+    [3310] = "Labyrinth, The Catacombs",
+    [3311] = "Labyrinth, Entrance to The Central Chamber",
+    [3312] = "Labyrinth, Entrance to The Cave Towers",
+    [3313] = "Labyrinth, The Cave Towers",
+    [3314] = "Labyrinth, Entrance to Jan'alai's Refuge",
+    [3315] = "Labyrinth, Jan'alai's Refuge",
+    [3316] = "Labyrinth, Entrance to Akil'zon's Roost",
+    [3317] = "Labyrinth, Akil'zon's Roost",
+    [3318] = "Labyrinth, Entrance to Nalorakk's Rest",
+    [3319] = "Labyrinth, Nalorakk's Rest",
+    [3329] = "Labyrinth, Entrance to The Catacombs",
 }
 
 OUS.TaxiRoutes = {
@@ -6431,6 +6455,7 @@ OUS.TaxiRoutes = {
         [3126] = { cost = 12000 },
         [3128] = { cost = 12000 },
         [3129] = { cost = 12000 },
+        [3168] = { cost = 12000 },
     },
     [3128] = {
         [3126] = { cost = 12000 },
@@ -6458,6 +6483,7 @@ OUS.TaxiRoutes = {
         [3130] = { cost = 12000 },
         [3132] = { cost = 0 },
         [3133] = { cost = 12000 },
+        [3168] = { cost = 48000 },
     },
     [3132] = {
         [3125] = { cost = 0 },
@@ -6659,6 +6685,11 @@ OUS.TaxiRoutes = {
         [3162] = { cost = 0 },
         [3163] = { cost = 0 },
     },
+    [3168] = {
+        [3127] = { cost = 12000 },
+        [3131] = { cost = 48000 },
+        [3288] = { cost = 12000 },
+    },
     [3172] = {
         [3173] = { cost = 0 },
         [3174] = { cost = 0 },
@@ -6704,5 +6735,112 @@ OUS.TaxiRoutes = {
         [3193] = { cost = 11000 },
         [3194] = { cost = 11000 },
         [3195] = { cost = 11000 },
+    },
+    [3268] = {
+        [3269] = { cost = 0 },
+        [3270] = { cost = 0 },
+    },
+    [3269] = {
+        [3268] = { cost = 0 },
+        [3270] = { cost = 0 },
+    },
+    [3270] = {
+        [3268] = { cost = 0 },
+        [3269] = { cost = 0 },
+    },
+    [3278] = {
+        [3279] = { cost = 0 },
+        [3280] = { cost = 0 },
+    },
+    [3279] = {
+        [3278] = { cost = 0 },
+        [3280] = { cost = 0 },
+    },
+    [3280] = {
+        [3278] = { cost = 0 },
+        [3279] = { cost = 0 },
+    },
+    [3288] = {
+        [3168] = { cost = 12000 },
+    },
+    [3300] = {
+        [3301] = { cost = 0 },
+        [3308] = { cost = 0 },
+        [3309] = { cost = 0 },
+        [3329] = { cost = 0 },
+    },
+    [3301] = {
+        [3300] = { cost = 0 },
+        [3304] = { cost = 0 },
+    },
+    [3304] = {
+        [3301] = { cost = 0 },
+        [3305] = { cost = 0 },
+        [3307] = { cost = 0 },
+    },
+    [3305] = {
+        [3304] = { cost = 0 },
+        [3306] = { cost = 0 },
+        [3307] = { cost = 0 },
+    },
+    [3306] = {
+        [3305] = { cost = 0 },
+    },
+    [3307] = {
+        [3304] = { cost = 0 },
+        [3305] = { cost = 0 },
+        [3308] = { cost = 0 },
+    },
+    [3308] = {
+        [3300] = { cost = 0 },
+        [3307] = { cost = 0 },
+        [3311] = { cost = 0 },
+        [3314] = { cost = 0 },
+        [3316] = { cost = 0 },
+        [3318] = { cost = 0 },
+    },
+    [3309] = {
+        [3300] = { cost = 0 },
+        [3310] = { cost = 0 },
+    },
+    [3310] = {
+        [3309] = { cost = 0 },
+        [3311] = { cost = 0 },
+        [3312] = { cost = 0 },
+    },
+    [3311] = {
+        [3308] = { cost = 0 },
+        [3310] = { cost = 0 },
+    },
+    [3312] = {
+        [3310] = { cost = 0 },
+        [3313] = { cost = 0 },
+    },
+    [3313] = {
+        [3312] = { cost = 0 },
+    },
+    [3314] = {
+        [3308] = { cost = 0 },
+        [3315] = { cost = 0 },
+    },
+    [3315] = {
+        [3314] = { cost = 0 },
+    },
+    [3316] = {
+        [3308] = { cost = 0 },
+        [3317] = { cost = 0 },
+    },
+    [3317] = {
+        [3316] = { cost = 0 },
+    },
+    [3318] = {
+        [3308] = { cost = 0 },
+        [3319] = { cost = 0 },
+    },
+    [3319] = {
+        [3318] = { cost = 0 },
+    },
+    [3329] = {
+        [3300] = { cost = 0 },
     },
 }
