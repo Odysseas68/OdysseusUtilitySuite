@@ -732,12 +732,12 @@ Published release contents are immutable. Publish corrections under a new, expli
 
 For future CHANGELOG.md release entries, use `### 🪄 Added`, `### 🛠️ Changed`, `### 🐛 Fixed`, and `### 🗒️ Notes` for the categories present. Keep the in-game changelog plain-text compatible; emoji are not required there because WoW font support is unreliable.
 
-Before any release commit/push:
+During release preparation:
 
 - Synchronize the addon TOC Version and X-Build-Date, OUS2 displayed Version and Build Date, CHANGELOG.md, and the in-game changelog together. OUS2 currently reads its displayed metadata from the TOC.
 - CHANGELOG.md and the in-game changelog must describe the same release in substance while preserving their respective formats and historical entries.
 - Remove stale previous-version/current-build text from release-facing surfaces without replacing historical references. Lua source-header dates are separate from release metadata.
-- Read back all release-facing surfaces and the final diff, then run `git diff --check` and `git diff --cached --check` before commit/push.
+- Read back the release-facing surfaces and run `git diff --check`. During Git publication, review the staged diff and run `git diff --cached --check` before committing. Reuse prior validation for unchanged inputs. Follow the [OUS Release Manager](.github/skills/ous-release-manager/SKILL.md) for phase boundaries and approvals.
 
 ## Working Style
 
