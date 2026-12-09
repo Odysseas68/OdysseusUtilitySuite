@@ -15,6 +15,14 @@ This project is in refinement and feature-expansion phase, not rewrite phase.
 
 ---
 
+## Development Workspace
+
+- The authoritative OUS development repository is `D:\WowDEV\Projects\OdysseusUtilitySuite`. Make production changes there and run project tools from that checkout. Prefer repository-relative paths for project files.
+- The OUS copies under the `_retail_\Interface\AddOns` and `_forever_\Interface\AddOns` directories in the World of Warcraft installation are runtime deployment destinations. Do not edit them directly for development. Runtime deployment requires explicit operator approval and must never modify SavedVariables.
+- Treat `D:\WowDEV\Reference` and `D:\Wow.export.data` as read-only unless the operator explicitly authorizes changes.
+
+---
+
 ## Prime Directive
 
 Prefer small, safe, reviewable changes.
