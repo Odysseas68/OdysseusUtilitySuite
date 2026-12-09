@@ -10,6 +10,29 @@ Run python -B -m unittest discover -s Tools -p test_package_release.py for the p
 
 ## Retail flight times
 
+### Windows console
+
+Double-click **Retail Flight Times.bat** in Tools, or run this from the repository root in built-in Windows PowerShell 5.1:
+
+    & '.\Tools\retail_flight_times.ps1'
+
+The launcher respects the current execution policy. If script execution is blocked, consult the administrator or use the direct Python commands below. The console uses Python 3.9+ on PATH and needs a Lua 5.1 compiler on PATH for generation, promotion, and the regression suite.
+
+- **Generate** accepts filenames from the input directory and absolute paths inside it, with or without surrounding quotes. Enter OPEN to create or open the input directory. Build and locale are optional. Type RETAIL only after confirming the export contains exclusively Retail measurements.
+- **Review existing candidates** lists candidate directories, report counts, and hashes. Select an entry to open its folder or review report. Read the report and inspect the candidate before approving promotion.
+- **Promote reviewed candidate** requires explicit selection and two confirmations, YES and PROMOTE. The launcher passes the report hashes to Python. Python remains responsible for validating the candidate and baseline, backing up the current database, and replacing it atomically.
+- **Open backup directory** opens it if one exists. **Run regression tests** runs the existing synthetic suite. **Help** explains the workflow and offers the underlying Python CLI help. **Exit** closes the console.
+
+At file and selection prompts, Enter cancels. At build and locale prompts, blank means unknown and CANCEL returns to the menu. A declined or incorrect promotion confirmation leaves production untouched. Completed and failed operations return to the menu.
+
+### Operator acceptance
+
+The operator accepted the Midnight Arcane console when running the PowerShell script directly in PowerShell 7.7.0 under RemoteSigned. All six synthetic fixture checks passed, covering generation from a quoted filename, selection and JSON review, cancelled promotion, successful promotion, backup integrity, and final database integrity. All 11 Python regressions also passed from the menu. The final fixture contained the expected 195, 240 and 120 second timings. The promoted file matched its expected SHA-256, the sole backup matched the original baseline, and the export was unchanged.
+
+BAT validation was limited to locating the script in a path containing spaces and reporting and preserving the startup error code when Windows PowerShell 5.1 blocked script execution. Full interactive acceptance applies to the direct PowerShell 7.7.0 launch.
+
+### Direct Python commands
+
 The operator identifies the existing FlightData.lua as a database of Retail measurements. Export timings via OUS2 Flight Master on Retail and save a copy of the input under tmp/ous-data/retail-flight-times/inputs/. Keep the original export. The tool leaves both the input and production database intact during generation.
 
     python -B Tools/update_retail_flight_times.py generate --client retail --input tmp/ous-data/retail-flight-times/inputs/export.txt
