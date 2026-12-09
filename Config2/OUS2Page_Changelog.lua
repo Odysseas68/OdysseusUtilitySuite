@@ -1,6 +1,6 @@
 -- Addon   : OdysseusUtilitySuite
 -- File    : Config2\OUS2Page_Changelog.lua
--- Version : 2026.12.07
+-- Version : 2026.12.09
 -- Desc    : OUS2 compact read-only release notes viewer
 -- ================================================
 
@@ -33,6 +33,19 @@ local CHANGELOG_SOURCE = [=[
 # Changelog
 
 All notable changes to **Odysseus Utility Suite** will be documented in this file.
+
+## [Version 1.1.1 - 2026-12-09]
+
+### Added
+- Forever Flight Map has a Quest Marker Size slider from 16 to 32, with a default of 22.
+
+### Changed
+- Quest markers resize around stable centers. Improved directional placement separates quest markers from one another and keeps native flight points available for hover and selection.
+
+### Fixed
+- Fixed Forever Flight Map quest markers disappearing at certain marker sizes.
+
+---
 
 ## [Version 1.1.0 - 2026-12-07]
 

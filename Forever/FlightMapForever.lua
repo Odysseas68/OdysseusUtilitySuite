@@ -20,6 +20,7 @@ OUS.ForeverFlightMap = engine
 
 OUS.foreverFlightMapDefaults = {
     questMarkers = true,
+    questMarkerSize = 22,
     questInteraction = true,
     questTooltips = true,
     nearestFlight = true,
@@ -31,6 +32,10 @@ OUS.foreverFlightMapDefaults = {
     legend = true,
     routeVisibility = "cleanIdle",
 }
+
+-- Share the validated range with the Forever-only configuration page.
+local markerSizeRange = { min = 16, max = 32, step = 1 }
+engine.questMarkerSizeRange = markerSizeRange
 
 local policies = { blizzard = true, restore = true, cleanIdle = true }
 
@@ -71,7 +76,7 @@ local lineStyles = {
     landing = { text = "Landing to quest", color = { 194 / 255, 1, 214 / 255, 1 }, thickness = 1 },
 }
 local OnQuestClick, QueueOverlayRefresh, HideArtwork
-local markerSize = 20
+local referenceMarkerSize = 18
 local refreshEvents = {
     QUEST_LOG_UPDATE = true, QUEST_POI_UPDATE = true, QUEST_WATCH_LIST_CHANGED = true,
     QUEST_DATA_LOAD_RESULT = true, SUPER_TRACKING_CHANGED = true, TAXI_NODE_STATUS_CHANGED = true,
@@ -946,10 +951,10 @@ local function Marker(index, taxiFrame)
         marker:EnableMouseWheel(false)
         marker:RegisterForClicks("LeftButtonUp")
         marker:SetScript("OnClick", OnQuestClick)
-        marker:SetSize(markerSize, markerSize)
         marker.ring = marker:CreateTexture(nil, "BACKGROUND")
         marker.icon = marker:CreateTexture(nil, "ARTWORK")
         marker.fallback = marker:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        marker.fallbackFont, marker.fallbackSize, marker.fallbackFlags = Read(marker.fallback.GetFont, marker.fallback)
         marker.ring:SetPoint("CENTER")
         marker.icon:SetPoint("CENTER")
         marker.fallback:SetPoint("CENTER")
@@ -966,12 +971,12 @@ local function Marker(index, taxiFrame)
 end
 
 -- Match the default ordinary POI layers and use the exact available atlas dimensions.
-local function ApplyArtwork(marker, quest, atlasSizes)
+local function ApplyArtwork(marker, quest, atlasSizes, markerSize)
     local _, icon, fallback = QuestStyle(quest)
     local ring = quest.tracked and "UI-QuestPoi-QuestNumber-SuperTracked" or "UI-QuestPoi-QuestNumber"
-    local function Atlas(texture, name)
+    local function Atlas(texture, name, minimumAtlasSize)
         texture:Hide()
-        if not name then return 0, 0 end
+        if not name then return false end
         local info = atlasSizes[name]
         if info == nil then
             local api = _G.C_Texture
@@ -981,29 +986,33 @@ local function ApplyArtwork(marker, quest, atlasSizes)
         local w, h = Field(info, "width"), Field(info, "height")
         if type(w) ~= "number" or type(h) ~= "number" or w <= 0 or h <= 0 then
 
-            return 0, 0
+            return false
         end
-        texture:SetAtlas(name, true)
+        local scale = markerSize / math.max(minimumAtlasSize, w, h)
+        texture:SetAtlas(name, false)
+        texture:SetSize(w * scale, h * scale)
         texture:Show()
-        return w, h
+        return true
     end
-    local rw, rh = Atlas(marker.ring, ring)
-    local iw, ih = Atlas(marker.icon, icon)
-    if rw == 0 then marker.icon:Hide(); iw, ih = 0, 0 end
+    local hasRing = Atlas(marker.ring, ring, 0) == true
+    local hasIcon = Atlas(marker.icon, icon, referenceMarkerSize) == true and hasRing
+    if not hasIcon then marker.icon:Hide() end
+    if marker.fallbackFont and type(marker.fallbackSize) == "number" then
+        marker.fallback:SetFont(marker.fallbackFont, marker.fallbackSize * markerSize / referenceMarkerSize,
+            marker.fallbackFlags)
+    end
     marker.fallback:SetText(fallback)
     if quest.tracked then marker.fallback:SetTextColor(1, 0.95, 0.21)
     else marker.fallback:SetTextColor(0.95, 0.67, 0.41) end
-    marker.fallback:SetShown(iw == 0)
-
-    return math.max(rw, iw, markerSize), math.max(rh, ih, markerSize)
+    marker.fallback:SetShown(not hasIcon)
 end
 
 -- Share the same measured input region for hover and left-click.
-local function ConfigureHover(marker, blocked)
+local function ConfigureHover(marker)
     marker:EnableMouse(false)
     marker.hover, marker.click = false, false
     local options = session.options
-    if blocked or not (options.questInteraction or options.questTooltips or options.questDirection or options.questTravel)
+    if not (options.questInteraction or options.questTooltips or options.questDirection or options.questTravel)
         or not marker.SetMouseMotionEnabled or not marker.SetMouseClickEnabled
         or not marker.IsMouseMotionEnabled or not marker.IsMouseClickEnabled then return end
     Read(marker.SetMouseClickEnabled, marker, false)
@@ -1024,8 +1033,8 @@ local function ConfigureHover(marker, blocked)
     end
 end
 
--- Use screen-scaled bounds and native hit insets for optional overlap evidence.
-local function ScreenRect(region, useInsets, visualWidth, visualHeight)
+-- Use screen-scaled bounds and account for native hit insets when checking input.
+local function ScreenRect(region, useInsets)
     local x, y, w, h = Read(region.GetRect, region)
     local scale = Read(region.GetEffectiveScale, region)
     if type(x) ~= "number" or type(y) ~= "number" or type(w) ~= "number" or type(h) ~= "number"
@@ -1035,10 +1044,6 @@ local function ScreenRect(region, useInsets, visualWidth, visualHeight)
         left, right, top, bottom = Read(region.GetHitRectInsets, region)
         if type(left) ~= "number" or type(right) ~= "number" or type(top) ~= "number"
             or type(bottom) ~= "number" then return end
-    end
-    if visualWidth then
-        left, right = -math.max(0, visualWidth - w) / 2, -math.max(0, visualWidth - w) / 2
-        top, bottom = -math.max(0, visualHeight - h) / 2, -math.max(0, visualHeight - h) / 2
     end
     if left + right >= w or top + bottom >= h then return end
     return { (x + left) * scale, (y + bottom) * scale, (x + w - right) * scale, (y + h - top) * scale }
@@ -1575,8 +1580,7 @@ UpdateZoneNames = function()
     end
     for _, marker in ipairs(markerPool) do
         if marker.quest and Public(marker:IsVisible()) == true then
-            local width, height = Read(marker.icon.GetSize, marker.icon)
-            local bounds = ScreenRect(marker, false, width, height)
+            local bounds = ScreenRect(marker)
             if bounds then
                 occupied.quests[#occupied.quests + 1] = { slot = marker.quest.id, rect = bounds }
             end
@@ -1673,13 +1677,13 @@ local function LegendContext()
         or Visible("FlightMapFrame") == true
         or Read(GetTaxiMapID) ~= session.overlayMap
         or Read(NumTaxiNodes) ~= count then return end
-    return frame, art, count
+    return frame, art
 end
 
 -- Build at refresh or settings boundaries so individual hover transitions cannot move the legend.
-local function UpdateLegend()
+local function UpdateLegend(hits, unknown, lowest, markers)
 
-    local frame, art, count = LegendContext()
+    local frame, art = LegendContext()
     if not frame then
         HideLegend(session.legendEnabled and "no valid scanned taxi overlay" or "disabled")
         return
@@ -1687,7 +1691,6 @@ local function UpdateLegend()
     local rect = ScreenRect(art)
     local scale = Read(frame.GetEffectiveScale, frame)
     local strata = Read(frame.GetFrameStrata, frame)
-    local occupied, unknown, _, _, lowest = Traffic(frame, count)
     local routeMap = Public(_G.TaxiRouteMap)
     local routeLevel = routeMap and Public(routeMap:GetFrameLevel())
     local level = Public(frame:GetFrameLevel())
@@ -1697,14 +1700,10 @@ local function UpdateLegend()
         HideLegend("safe map geometry or layering unavailable")
         return
     end
-    for _, marker in ipairs(markerPool) do
-        if Public(marker:IsVisible()) == true then
-            local w, h = marker.icon:GetSize()
-            local bounds = ScreenRect(marker, false, Public(w), Public(h))
-            if not bounds then HideLegend("quest marker geometry unavailable"); return end
-            occupied[#occupied + 1] = { slot = marker.poolIndex, rect = bounds }
-        end
-    end
+    -- Reserve original quest positions so a new marker layout never feeds back into the legend.
+    local occupied = {}
+    for _, hit in ipairs(hits) do occupied[#occupied + 1] = hit end
+    for _, marker in ipairs(markers) do occupied[#occupied + 1] = marker end
     if not legend then CreateLegend(frame) end
     if Public(legend:GetParent()) ~= frame then HideLegend("native taxi frame changed"); return end
     legend:SetFrameStrata(strata)
@@ -1771,7 +1770,7 @@ local function ClickBlocker(marker)
     local quest = marker.quest
     if markerPool[marker.poolIndex] ~= marker or not quest or not ID(quest.id)
         or marker.openNumber ~= session.opens or Public(marker:IsVisible()) ~= true then return "stale marker" end
-    if not marker.click then return marker.inputBlocker or "click disabled" end
+    if not marker.click then return "click disabled" end
     if Read(marker.IsMouseClickEnabled, marker) ~= true then
         return "click input state unavailable"
     end
@@ -1855,7 +1854,125 @@ OnQuestClick = function(marker, button, down)
     QueueOverlayRefresh()
 end
 
--- Apply the verified 71309 TaxiFrame projection to native POIs from the exact taxi map.
+-- Project native 71309 taxi POIs in stable order and measure their unshifted footprints.
+local function CollectMarkerPositions(quests, width, height, art, scale)
+    local positions = {}
+    table.sort(quests, function(a, b) return a.id < b.id end)
+    local half = markerSizeRange.max * scale / 2
+    for _, quest in ipairs(quests) do
+        local seen = {}
+        table.sort(quest.taxiPOIs, function(a, b)
+            if a.x ~= b.x then return a.x < b.x end
+            return a.y < b.y
+        end)
+        for _, poi in ipairs(quest.taxiPOIs) do
+            local x = math.floor(poi.x * width + 0.5)
+            local y = math.floor((1 - poi.y) * height + 0.5)
+            local key = x * (height + 1) + y
+            if not seen[key] then
+                seen[key] = true
+                local sx, sy = art[1] + x * scale, art[2] + y * scale
+                positions[#positions + 1] = { quest = quest, poi = poi, x = x, y = y,
+                    rect = { sx - half, sy - half, sx + half, sy + half } }
+            end
+        end
+    end
+    return positions
+end
+
+local markerOffsets
+local markerSpacing = 2
+local markerMaxDisplacement = markerSizeRange.max + 4
+local markerClearance = 0.5
+
+-- Apply the margin on one side of the comparison, including for previously placed markers.
+local function MarkerOverlaps(bounds, rect, clearance)
+    return bounds[1] - clearance <= rect[3] and bounds[3] + clearance >= rect[1]
+        and bounds[2] - clearance <= rect[4] and bounds[4] + clearance >= rect[2]
+end
+
+-- Share the collision contract between padded predictions and exact measured hit rectangles.
+local function MarkerFits(bounds, art, occupied, clearance)
+    if not bounds or bounds[1] < art[1] or bounds[2] < art[2]
+        or bounds[3] > art[3] or bounds[4] > art[4] then return false end
+    for _, hit in ipairs(occupied) do
+        if MarkerOverlaps(bounds, hit.rect, clearance) then return false end
+    end
+    return true
+end
+
+-- Try the east, southeast and south rays first. Taxi artwork Y increases north.
+local function MarkerOffsets()
+    if not markerOffsets then
+        markerOffsets = {}
+        for dy = -markerMaxDisplacement, markerMaxDisplacement, markerSpacing do
+            for dx = -markerMaxDisplacement, markerMaxDisplacement, markerSpacing do
+                local distance = dx * dx + dy * dy
+                if distance > 0 and distance <= markerMaxDisplacement * markerMaxDisplacement then
+                    local priority = 4
+                    if dx > 0 and dy == 0 then priority = 1
+                    elseif dx > 0 and dy == -dx then priority = 2
+                    elseif dx == 0 and dy < 0 then priority = 3 end
+                    markerOffsets[#markerOffsets + 1] = { x = dx, y = dy, distance = distance, priority = priority }
+                end
+            end
+        end
+        table.sort(markerOffsets, function(a, b)
+            if a.priority ~= b.priority then return a.priority < b.priority end
+            if a.distance ~= b.distance then return a.distance < b.distance end
+            if a.y ~= b.y then return a.y < b.y end
+            return a.x < b.x
+        end)
+    end
+    return markerOffsets
+end
+
+-- Qualify the same maximum footprint at every size and recheck the rendered hit rectangle before enabling input.
+local function PlaceQuestMarkers(positions, art, artRect, scale, occupied, markerSize)
+    local clearance = markerClearance * scale
+    local function Accept(marker, dx, dy)
+        local rect, sx, sy = marker.rect, dx * scale, dy * scale
+        local predicted = { rect[1] + sx, rect[2] + sy, rect[3] + sx, rect[4] + sy }
+        if not MarkerFits(predicted, artRect, occupied, clearance) then return false end
+        local frame = marker.frame
+        frame:SetSize(markerSizeRange.max, markerSizeRange.max)
+        frame:ClearAllPoints()
+        frame:SetPoint("CENTER", art, "BOTTOMLEFT", marker.x + dx, marker.y + dy)
+        frame:Show()
+        local measured = ScreenRect(frame, true)
+        if not measured then frame:Hide(); return false end
+        local reserved = { math.min(predicted[1], measured[1]), math.min(predicted[2], measured[2]),
+            math.max(predicted[3], measured[3]), math.max(predicted[4], measured[4]) }
+        if not MarkerFits(reserved, artRect, occupied, 0) then
+            frame:Hide()
+            return false
+        end
+        if markerSize ~= markerSizeRange.max then
+            frame:SetSize(markerSize, markerSize)
+            local rendered = ScreenRect(frame, true)
+            if not rendered or rendered[1] < reserved[1] or rendered[2] < reserved[2]
+                or rendered[3] > reserved[3] or rendered[4] > reserved[4] then
+                frame:Hide()
+                return false
+            end
+        end
+        marker.accepted = true
+        occupied[#occupied + 1] = { rect = reserved }
+        return true
+    end
+    for _, marker in ipairs(positions) do
+        Accept(marker, 0, 0)
+    end
+    for _, marker in ipairs(positions) do
+        if not marker.accepted then
+            for _, offset in ipairs(MarkerOffsets()) do
+                if Accept(marker, offset.x, offset.y) then break end
+            end
+        end
+    end
+end
+
+-- Render only placements that leave the native flight buttons free.
 local function DrawOverlay(taxiMap, quests, slots, counts, total, modern)
     local previousOwner = tooltipOwner
     local previousQuestID = previousOwner and previousOwner.quest and previousOwner.quest.id
@@ -1879,47 +1996,47 @@ local function DrawOverlay(taxiMap, quests, slots, counts, total, modern)
     local slotCount = total == #slots and #slots or 0
     local hits, unknown, level, _, lowestButtonLevel = Traffic(taxiFrame, slotCount)
     if not level then return end
-    local nodes, current = ProximityNodes(slots, counts, total, modern)
+    session.overlayMap, session.overlaySlotCount, session.overlayFrame = taxiMap, slotCount, taxiFrame
+    local artRect = ScreenRect(art)
+    local scale = Read(taxiFrame.GetEffectiveScale, taxiFrame)
+    if not artRect or type(scale) ~= "number" or scale <= 0 then return end
+    local markerSize = session.options.questMarkerSize
+    local positions = CollectMarkerPositions(quests, width, height, artRect, scale)
+    UpdateLegend(hits, unknown, lowestButtonLevel, positions)
 
-    local shown, atlasSizes = 0, {}
-    for _, quest in ipairs(quests) do
-        local seen = {}
-        for _, poi in ipairs(quest.taxiPOIs) do
-
-            if Point(poi.x, poi.y) then
-                local x = math.floor(poi.x * width + 0.5)
-                local y = math.floor((1 - poi.y) * height + 0.5)
-                local key = x * (height + 1) + y
-                if not seen[key] then
-                    seen[key] = true
-                    shown = shown + 1
-                    local marker = Marker(shown, taxiFrame)
-                    if Public(marker:GetParent()) ~= taxiFrame then HideOverlay(); return end
-                    marker:EnableMouse(false)
-                    marker.quest = quest
-                    marker.map, marker.openNumber = taxiMap, session.opens
-                    marker.rawX, marker.rawY = poi.x, poi.y
-                    marker.proximity = ClosestPOI(poi.x, poi.y, width, height, nodes, current)
-                    marker.proximitySlotCount, marker.nativeButtonLevel = slotCount, lowestButtonLevel
-                    marker:SetFrameLevel(level)
-                    marker:ClearAllPoints()
-                    marker:SetPoint("CENTER", art, "BOTTOMLEFT", x, y)
-                    ApplyArtwork(marker, quest, atlasSizes)
-                    marker:Show()
-
-                    local hoverOverlap = OverlappingSlots(ScreenRect(marker, true), hits)
-
-                    local blocked
-                    if hoverOverlap and #hoverOverlap > 0 then blocked = "native taxi button priority"
-                    elseif not hoverOverlap or unknown > 0 or slotCount == 0 then blocked = "native hit geometry incomplete" end
-                    ConfigureHover(marker, blocked)
-                    marker.inputBlocker = blocked
-                end
+    -- Incomplete native geometry cannot establish a safe hit region.
+    if unknown == 0 and slotCount > 0 then
+        local occupied = {}
+        for _, hit in ipairs(hits) do occupied[#occupied + 1] = hit end
+        if legend and Public(legend:IsVisible()) == true then
+            local rect = ScreenRect(legend)
+            if not rect then return end
+            occupied[#occupied + 1] = { slot = "legend", rect = rect }
+        end
+        for index, placement in ipairs(positions) do
+            local marker = Marker(index, taxiFrame)
+            if Public(marker:GetParent()) ~= taxiFrame then HideOverlay(); return end
+            marker:EnableMouse(false)
+            marker:Hide()
+            marker:SetFrameLevel(level)
+            placement.frame = marker
+        end
+        PlaceQuestMarkers(positions, art, artRect, scale, occupied, markerSize)
+        local nodes, current = ProximityNodes(slots, counts, total, modern)
+        local atlasSizes = {}
+        for _, placement in ipairs(positions) do
+            if placement.accepted then
+                local marker = placement.frame
+                marker.quest = placement.quest
+                marker.map, marker.openNumber = taxiMap, session.opens
+                marker.rawX, marker.rawY = placement.poi.x, placement.poi.y
+                marker.proximity = ClosestPOI(marker.rawX, marker.rawY, width, height, nodes, current)
+                marker.proximitySlotCount, marker.nativeButtonLevel = slotCount, lowestButtonLevel
+                ApplyArtwork(marker, marker.quest, atlasSizes, markerSize)
+                ConfigureHover(marker)
             end
         end
     end
-    session.overlayMap, session.overlaySlotCount, session.overlayFrame = taxiMap, slotCount, taxiFrame
-    UpdateLegend()
     if session.zoneNamesEnabled then UpdateZoneNames() end
 
     if previousOwner and previousOwner.hover and previousOwner.quest and previousOwner.quest.id == previousQuestID then
@@ -2013,6 +2130,13 @@ local function OnTaxiEvent(_, event, argument)
     end
 end
 
+-- Normalize numeric preferences from both SavedVariables and the themed control.
+local function NormalizeMarkerSize(value)
+    value = Public(value)
+    if type(value) ~= "number" or value ~= value then return end
+    return math.floor(math.max(markerSizeRange.min, math.min(markerSizeRange.max, value)) + 0.5)
+end
+
 -- Return normalized preferences without rewriting saved values or unrelated module settings.
 function engine.GetSettings()
     local settings = {}
@@ -2021,6 +2145,8 @@ function engine.GetSettings()
         local value = type(saved) == "table" and saved[key]
         if key == "routeVisibility" then
             settings[key] = policies[value] and value or default
+        elseif key == "questMarkerSize" then
+            settings[key] = NormalizeMarkerSize(value) or default
         elseif type(saved) == "table" and type(value) == "boolean" then
             settings[key] = value
         else
@@ -2099,7 +2225,11 @@ end
 -- Write only validated configuration changes, then reconcile the live native session.
 function engine.SetOption(key, value)
     local default = OUS.foreverFlightMapDefaults[key]
-    if not OdysseusDB or default == nil or (key == "routeVisibility" and not policies[value])
+    if not OdysseusDB or default == nil then return false end
+    if key == "questMarkerSize" then
+        value = NormalizeMarkerSize(value)
+        if not value then return false end
+    elseif (key == "routeVisibility" and not policies[value])
         or (key ~= "routeVisibility" and type(value) ~= "boolean") then return false end
     OdysseusDB.foreverFlightMap = type(OdysseusDB.foreverFlightMap) == "table" and OdysseusDB.foreverFlightMap or {}
     OdysseusDB.foreverFlightMap[key] = value

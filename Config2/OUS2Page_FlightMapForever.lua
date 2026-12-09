@@ -17,6 +17,7 @@ page:Hide()
 local padding, rowHeight, rowGap = 18, 44, 4
 local y = -78
 local rows = {}
+local markerSizeControl, markerSizeLabel
 
 -- Reflect effective availability while retaining the stored value in every control.
 local function Refresh()
@@ -35,6 +36,14 @@ local function Refresh()
         row.background:SetTexture(T.Tex(row.choice and checked and "CardSelected" or "CardNormal"))
         row.selected = row.choice and checked
     end
+    local sizeAvailable = enabled and settings.questMarkers
+    markerSizeControl:SetValue(settings.questMarkerSize, true)
+    markerSizeControl.leftButton:SetEnabled(sizeAvailable)
+    markerSizeControl.rightButton:SetEnabled(sizeAvailable)
+    markerSizeControl.slider:SetEnabled(sizeAvailable)
+    markerSizeControl.editBox:SetEnabled(sizeAvailable)
+    markerSizeControl:SetAlpha(sizeAvailable and 1 or 0.5)
+    markerSizeLabel:SetTextColor(unpack(sizeAvailable and T.Colors.text or T.Colors.textDisabled))
 end
 
 -- Match OUS2 section headers and divider alignment.
@@ -120,6 +129,39 @@ local function HasMarkers(settings)
     return settings.questMarkers
 end
 
+-- Reuse the themed numeric control so dragging, arrows and direct entry share one setting.
+local function AddMarkerSizeRow()
+    local row = CreateFrame("Frame", nil, page)
+    row:SetHeight(rowHeight)
+    row:SetPoint("TOPLEFT", page, "TOPLEFT", padding, y)
+    row:SetPoint("TOPRIGHT", page, "TOPRIGHT", -padding, y)
+    row:EnableMouse(true)
+    y = y - rowHeight - rowGap
+
+    local background = row:CreateTexture(nil, "BACKGROUND")
+    background:SetAllPoints()
+    background:SetTexture(T.Tex("CardNormal"))
+    markerSizeLabel = row:CreateFontString(nil, "OVERLAY", T.Fonts.normal)
+    markerSizeLabel:SetPoint("LEFT", row, "LEFT", T.Card.Padding, 0)
+    markerSizeLabel:SetText("Quest Marker Size")
+
+    local range = engine.questMarkerSizeRange
+    markerSizeControl = C.CreateScaleControl(row, range.min, range.max, range.step,
+        engine.GetSettings().questMarkerSize, function(value)
+            if engine.IsEnabled() and engine.GetSettings().questMarkers then
+                engine.SetOption("questMarkerSize", value)
+            end
+        end)
+    markerSizeControl:SetPoint("RIGHT", row, "RIGHT", -T.Card.Padding, 0)
+    for _, control in ipairs({ row, markerSizeControl.leftButton, markerSizeControl.rightButton,
+        markerSizeControl.slider, markerSizeControl.editBox }) do
+        control:HookScript("OnEnter", function()
+            C.SetHelpText("Set the marker width and height in UI units.")
+        end)
+        control:HookScript("OnLeave", C.ClearHelpText)
+    end
+end
+
 AddRow("Enable Forever Flight Map", "Turn on the enhancements for the next native flight map opening.")
 Section("Map Appearance")
 AddRow("Enhanced Map Artwork", "Use detailed Blizzard map artwork on supported continents.", "enhancedArtwork")
@@ -129,6 +171,7 @@ AddRow("Show Flight Map Legend", "Explain the available route and guidance lines
 
 Section("Quest Markers")
 AddRow("Show Quest Markers", "Show ordinary active quest locations on the flight map.", "questMarkers")
+AddMarkerSizeRow()
 AddRow("Enable Quest Marker Interaction", "Allow native quest tracking, watch behavior and chat links on eligible markers.",
     "questInteraction", HasMarkers)
 AddRow("Show Quest Tooltips", "Show the quest title and objectives on eligible marker hover.", "questTooltips", HasMarkers)

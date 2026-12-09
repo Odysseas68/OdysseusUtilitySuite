@@ -12,7 +12,7 @@ OUS-owned code is licensed under the [MIT License](LICENSE). Bundled libraries a
 
 ## Versioning
 
-Current release version **1.1.0**, build **2026-12-07**. OUS formally adopts Semantic Versioning 2.0.0 with this release. In **MAJOR.MINOR.PATCH**, MAJOR indicates breaking changes to documented compatibility, MINOR indicates compatible features or public API deprecations, and PATCH indicates compatible fixes. [Semantic Versioning 2.0.0 specification](https://semver.org/)
+Current addon version **1.1.1**, build **2026-12-09**. OUS adopted Semantic Versioning 2.0.0 in v1.1.0. In **MAJOR.MINOR.PATCH**, MAJOR indicates breaking changes to documented compatibility, MINOR indicates compatible features or public API deprecations, and PATCH indicates compatible fixes. [Semantic Versioning 2.0.0 specification](https://semver.org/)
 
 ## Modules
 
@@ -176,6 +176,7 @@ Forever Flight Map enhances the native taxi panel on Forever in Eastern Kingdoms
 
 - Detailed Blizzard artwork with bounded readiness checks and stock fallback, optional permanent localized zone names, and a flight map legend.
 - Automatic ordinary quest markers with tracking controls, independent Midnight Arcane tooltips, and the nearest known or reachable flight point.
+- Quest Marker Size in OUS2 ranges from 16 to 32 and defaults to 22. Markers resize around stable centers and leave native flight points available for hover and selection.
 - Quest direction, native travel guidance with a separately configurable landing segment, and coexistence with the cyan FlightRouting preview and FlightMaster.
 - Three native route visibility policies, **Blizzard Default**, **Restore on Mouse Leave**, and **Clean Idle**.
 
