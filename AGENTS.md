@@ -789,6 +789,8 @@ Use descriptive snake_case filenames for Python tools. Give each tool a module d
 
 Interactive Windows maintenance tools use a thin BAT entry point and a Windows PowerShell console. Python owns business logic and data safety. Keep each responsibility in its own layer. Use Magenta for titles and menu numbers, Cyan for headings and prompts, Green for success, Yellow for warnings and confirmations, Red for errors, White for normal text, and DarkGray for secondary text. Include text labels for status messages.
 
+Maintenance BAT launchers prefer pwsh.exe on PATH and fall back to Windows PowerShell 5.1 only when PowerShell 7 is unavailable. Resolve script paths relative to the launcher, quote the paths, and preserve the selected host's exit code. Respect existing execution policies. Never bypass them, require elevation, or retry through another host after a script execution failure.
+
 ## Standalone Lua 5.1 Validation
 
 The standalone interpreter at `C:\Tools\Lua51\lua5.1.exe` and compiler/parser at `C:\Tools\Lua51\luac5.1.exe` are both PUC-Rio Lua 5.1.5, validated to launch successfully inside Codex. Use these explicit absolute paths from the OUS repository root in PowerShell:

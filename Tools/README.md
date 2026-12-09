@@ -12,7 +12,7 @@ Run python -B -m unittest discover -s Tools -p test_package_release.py for the p
 
 ### Windows console
 
-Double-click **Retail Flight Times.bat** in Tools, or run this from the repository root in built-in Windows PowerShell 5.1:
+Double-click **Retail Flight Times.bat** in Tools. The launcher prefers PowerShell 7 when pwsh.exe is on PATH and falls back to Windows PowerShell 5.1 only when it is unavailable. It uses the selected host's execution policy and does not retry in another host after a script error. You can also run the script directly from the repository root in PowerShell:
 
     & '.\Tools\retail_flight_times.ps1'
 
@@ -30,6 +30,8 @@ At file and selection prompts, Enter cancels. At build and locale prompts, blank
 The operator accepted the Midnight Arcane console when running the PowerShell script directly in PowerShell 7.7.0 under RemoteSigned. All six synthetic fixture checks passed, covering generation from a quoted filename, selection and JSON review, cancelled promotion, successful promotion, backup integrity, and final database integrity. All 11 Python regressions also passed from the menu. The final fixture contained the expected 195, 240 and 120 second timings. The promoted file matched its expected SHA-256, the sole backup matched the original baseline, and the export was unchanged.
 
 BAT validation was limited to locating the script in a path containing spaces and reporting and preserving the startup error code when Windows PowerShell 5.1 blocked script execution. Full interactive acceptance applies to the direct PowerShell 7.7.0 launch.
+
+The operator later confirmed that Retail Flight Times.bat launched successfully through Total Commander after the launcher began preferring PowerShell 7.
 
 ### First Retail data promotion
 
