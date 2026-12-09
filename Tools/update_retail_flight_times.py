@@ -9,6 +9,10 @@ locale, or mixed-client contents. Forever timings and perk adjustments are exclu
 Promote requires explicit approval and the reviewed candidate and baseline
 SHA-256 hashes. It validates the candidate, verifies a unique backup under
 backups/, and atomically replaces FlightData.lua in this development checkout.
+Only after a verified replacement, keep the newest three checksum-named,
+verified backups. A byte-identical candidate leaves the database and backups intact.
+Both successful outcomes retire obsolete verified candidate pairs, preserving the
+latest three, the selected candidate, and candidates still usable for a change.
 
 Requires Python 3.9+ (standard library) and a Lua 5.1 compiler on PATH or supplied
 via --luac. Run from the repository root, for example:
@@ -36,6 +40,11 @@ PRODUCTION = ROOT / "FlightData.lua"
 WORKSPACE = ROOT / "tmp" / "ous-data" / "retail-flight-times"
 CANDIDATE_NAME = "FlightData.candidate.lua"
 REPORT_NAME = "review.json"
+VERIFIED_BACKUP = re.compile(r"FlightData\.lua\.bak-sha256-([a-f0-9]{64})-[a-z0-9_]{8}")
+BACKUP_LIMIT = 3
+CANDIDATE_LIMIT = 3
+CANDIDATE_DIRECTORY_NAME = re.compile(r"review-[a-z0-9_]{8}")
+SHA256_TEXT = re.compile(r"[a-f0-9]{64}")
 IGNORED = re.compile(r"(?:[ \t\r\n]+|--(?!\[=*\[)[^\r\n]*)*")
 TOKEN = re.compile(r'SFT_FlightData\b|"(?:[^"\\\x00-\x1f]|\\["\\])*"|[0-9]+|[][={},]')
 CLIENT_HEADER = re.compile(r"^\s*--\s*(?:client(?:\s+(?:type|product))?|product|game(?:\s*type)?)\s*[:=]\s*(.+)$", re.I)
@@ -190,7 +199,7 @@ def merge_timings(baseline, updates):
         else:
             proposals[targets[0]].append(legacy)
 
-    transfers = []
+    transfers, replacements = [], []
     for target, sources in sorted(proposals.items()):
         if len(sources) > 1:
             ambiguous.append({"legacy_routes": sources, "target": target, "reason": "multiple legacy routes"})
@@ -199,8 +208,14 @@ def merge_timings(baseline, updates):
         if merged[target] == 0:
             merged[target] = merged[legacy]
             transfers.append({"from": legacy, "to": target, "seconds": merged[legacy]})
+        else:
+            replacements.append({
+                "legacy_start": legacy[0], "legacy_destination": legacy[1], "legacy_seconds": merged[legacy],
+                "replacement_start": target[0], "replacement_destination": target[1],
+                "replacement_seconds": merged[target],
+            })
         del merged[legacy]
-    return {route: duration for route, duration in merged.items() if duration}, ambiguous, transfers
+    return {route: duration for route, duration in merged.items() if duration}, ambiguous, transfers, replacements
 
 
 def render_timings(routes):
@@ -268,7 +283,7 @@ def generate(args):
     updates, duplicate_updates = parse_timings(raw, wrapped=False)
     baseline_bytes = safe_path(PRODUCTION).read_bytes()
     baseline, duplicate_baseline = parse_timings(baseline_bytes, wrapped=True)
-    merged, ambiguous, transfers = merge_timings(baseline, updates)
+    merged, ambiguous, transfers, replacements = merge_timings(baseline, updates)
     if not merged:
         raise ValueError("Refusing to generate an empty timing database")
     data = render_timings(merged)
@@ -286,8 +301,9 @@ def generate(args):
         "duplicate_export_rows": duplicate_updates, "duplicate_baseline_rows": duplicate_baseline,
         "zero_duration_export_rows": sum(duration == 0 for duration in updates.values()),
         "timings_before": len(baseline), "timings_after": len(merged),
+        "identical_to_baseline": data == baseline_bytes,
         "changes": change_report(baseline, merged), "ambiguous_short_names": ambiguous,
-        "legacy_transfers": transfers,
+        "legacy_transfers": transfers, "legacy_replacements": replacements,
     }
     try:
         candidate.write_bytes(data)
@@ -302,6 +318,169 @@ def generate(args):
         raise
     print(f"Candidate: {candidate}\nReview: {report_path}")
     print(f"Candidate SHA-256: {report['candidate_sha256']}\nBaseline SHA-256: {report['baseline_sha256']}")
+    if data == baseline_bytes:
+        print("NO CHANGE: Candidate is byte-for-byte identical. No database replacement is necessary.")
+    elif merged == baseline:
+        print("WARNING: No timing changes, but the candidate bytes differ from the baseline.")
+
+
+def prune_backups(new_backup):
+    """Prune only recognized, checksum-verified regular files after a verified promotion."""
+    try:
+        directory = safe_path(WORKSPACE / "backups")
+        backups = []
+        for path in directory.iterdir():
+            match = VERIFIED_BACKUP.fullmatch(path.name)
+            if path == new_backup or not match:
+                continue
+            try:
+                entry = safe_path(path)
+                info = entry.lstat()
+                if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or sha256(entry.read_bytes()) != match[1]:
+                    print(f"WARNING: Backup retention skipped unverified file: {entry.name}", file=sys.stderr)
+                    continue
+                backups.append((info.st_mtime_ns, entry.name, entry, match[1]))
+            except (OSError, ValueError) as error:
+                print(f"WARNING: Backup retention skipped {path.name}: {error}", file=sys.stderr)
+        backups.sort(reverse=True)
+        for _, name, path, digest in backups[BACKUP_LIMIT - 1:]:
+            try:
+                entry = safe_path(path)
+                info = entry.lstat()
+                if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or sha256(entry.read_bytes()) != digest:
+                    raise ValueError("File no longer matches a verified backup")
+                entry.unlink()
+                print(f"Removed old verified backup: {name}")
+            except (OSError, ValueError) as error:
+                print(f"WARNING: Backup retention could not remove {name}: {error}", file=sys.stderr)
+    except (OSError, ValueError) as error:
+        print(f"WARNING: Backup retention could not complete: {error}", file=sys.stderr)
+
+
+def read_candidate_pair(directory):
+    """Read only the two regular, unlinked files in a complete candidate directory."""
+    directory = safe_path(directory)
+    if not directory.is_dir() or {entry.name for entry in directory.iterdir()} != {CANDIDATE_NAME, REPORT_NAME}:
+        raise ValueError("Unexpected candidate directory contents")
+    files = {}
+    for name in (CANDIDATE_NAME, REPORT_NAME):
+        entry = safe_path(directory / name)
+        info = entry.lstat()
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise ValueError(f"Not a regular unlinked candidate file: {entry}")
+        files[name] = entry.read_bytes()
+    return files
+
+
+def inspect_candidate(directory):
+    """Qualify generated candidate metadata and data before considering deletion."""
+    files = read_candidate_pair(directory)
+    candidate = files[CANDIDATE_NAME]
+    report = json.loads(files[REPORT_NAME])
+    if not isinstance(report, dict):
+        raise ValueError("Expected a candidate report object")
+
+    for key in ("candidate_sha256", "baseline_sha256", "input_sha256"):
+        if not isinstance(report.get(key), str) or not SHA256_TEXT.fullmatch(report[key]):
+            raise ValueError(f"Invalid candidate report hash: {key}")
+    provenance = report.get("provenance")
+    if not isinstance(provenance, dict) or provenance.get("client") != "Retail" or provenance.get("source") != "operator-declared":
+        raise ValueError("Unsupported candidate report provenance")
+    changes = report.get("changes")
+    if not isinstance(changes, dict) or any(not isinstance(changes.get(key), list) for key in ("added", "updated", "removed")):
+        raise ValueError("Invalid candidate change lists")
+    for key in ("legacy_transfers", "ambiguous_short_names"):
+        if not isinstance(report.get(key), list):
+            raise ValueError(f"Invalid candidate report list: {key}")
+    if "legacy_replacements" in report and not isinstance(report["legacy_replacements"], list):
+        raise ValueError("Invalid legacy replacement list")
+
+    routes, duplicates = parse_timings(candidate, wrapped=True)
+    before, after = report.get("timings_before"), report.get("timings_after")
+    if (type(before) is not int or before < 1 or type(after) is not int or after != len(routes)
+            or before + len(changes["added"]) - len(changes["removed"]) != after
+            or duplicates or not all(routes.values()) or sha256(candidate) != report["candidate_sha256"]):
+        raise ValueError("Candidate contents do not match the reviewed report")
+    return (report["baseline_sha256"], report["candidate_sha256"], sha256(files[REPORT_NAME]))
+
+
+def retire_candidate(directory, identity, current_hash):
+    """Detach a verified pair together, then remove only its two known files."""
+    root = safe_path(WORKSPACE / "candidates")
+    directory = local_path(directory, root)
+    if directory.parent != root or not CANDIDATE_DIRECTORY_NAME.fullmatch(directory.name):
+        raise ValueError("Unexpected candidate directory path")
+
+    files = read_candidate_pair(directory)
+    if (sha256(files[CANDIDATE_NAME]), sha256(files[REPORT_NAME])) != identity[1:]:
+        raise ValueError("Candidate changed during retention review")
+
+    quarantine = safe_path(tempfile.mkdtemp(dir=root, prefix=".retired-"))
+    detached = quarantine / directory.name
+    removed = []
+    try:
+        directory.rename(detached)
+        if read_candidate_pair(detached) != files:
+            raise ValueError("Candidate changed while being detached")
+        if sha256(safe_path(PRODUCTION).read_bytes()) != current_hash:
+            raise ValueError("Current baseline changed during retention; preserving candidate")
+        for name in files:
+            safe_path(detached / name).unlink()
+            removed.append(name)
+        detached.rmdir()
+    except (OSError, ValueError):
+        if detached.exists():
+            try:
+                # Restore any file already removed so a failed cleanup leaves a complete pair.
+                for name in removed:
+                    entry = safe_path(detached / name)
+                    with entry.open("xb") as stream:
+                        stream.write(files[name])
+                if safe_path(directory).exists():
+                    raise ValueError("Original candidate directory name is in use")
+                safe_path(detached).rename(directory)
+            except (OSError, ValueError) as error:
+                raise ValueError(f"Could not restore the retired candidate at {detached}: {error}") from error
+        raise
+    finally:
+        if not detached.exists():
+            quarantine.rmdir()
+
+
+def prune_candidates(selected, current_hash):
+    """Keep the newest verified candidates and any still useful for a changed promotion."""
+    try:
+        directory = safe_path(WORKSPACE / "candidates")
+        verified, unverified = [], 0
+        for path in directory.iterdir():
+            if not CANDIDATE_DIRECTORY_NAME.fullmatch(path.name):
+                unverified += 1
+                continue
+            try:
+                identity = inspect_candidate(path)
+                stamp = safe_path(path / REPORT_NAME).stat().st_mtime_ns
+                verified.append((stamp, path.name, path, identity))
+            except (OSError, ValueError):
+                unverified += 1
+        verified.sort(reverse=True)
+
+        preserved = 0
+        for _, name, path, identity in verified[CANDIDATE_LIMIT:]:
+            baseline_hash, candidate_hash, _ = identity
+            if path == selected.parent or (baseline_hash == current_hash and candidate_hash != current_hash):
+                preserved += 1
+                continue
+            try:
+                retire_candidate(path, identity, current_hash)
+                print(f"Removed old verified candidate: {name}")
+            except (OSError, ValueError) as error:
+                print(f"WARNING: Candidate retention could not remove {name}: {error}", file=sys.stderr)
+        if preserved:
+            print(f"Kept {preserved} additional verified candidate(s): selected or still actionable.")
+        if unverified:
+            print(f"Left {unverified} unrecognized or unverified candidate entry(ies) untouched.")
+    except (OSError, ValueError) as error:
+        print(f"WARNING: Candidate retention could not complete: {error}", file=sys.stderr)
 
 
 def promote(args):
@@ -326,6 +505,10 @@ def promote(args):
         baseline = target.read_bytes()
         if args.baseline_sha256 != sha256(baseline):
             raise ValueError("Production baseline changed since review")
+        if data == baseline:
+            print("NO CHANGE: Reviewed candidate is byte-for-byte identical. Database and backups are unchanged.")
+            prune_candidates(candidate, args.baseline_sha256)
+            return
         routes, duplicates = parse_timings(data, wrapped=True)
         if duplicates or not all(routes.values()):
             raise ValueError("Candidate contains duplicates or zero durations")
@@ -334,15 +517,19 @@ def promote(args):
             validate_lua(temp, args.luac)
             backups = safe_path(WORKSPACE / "backups")
             backups.mkdir(parents=True, exist_ok=True)
-            backup = verified_temp(backups, "FlightData.lua.bak-", baseline)
+            backup = verified_temp(backups, f"FlightData.lua.bak-sha256-{args.baseline_sha256}-", baseline)
             if target.read_bytes() != baseline:
                 raise ValueError("Production changed during promotion preparation")
             os.replace(temp, target)
         finally:
             temp.unlink(missing_ok=True)
+        if target.read_bytes() != data:
+            raise ValueError("Database replacement occurred, but final verification failed. Backup retention was skipped.")
+        print(f"Promoted {candidate}\nVerified backup: {backup}")
+        prune_backups(backup)
+        prune_candidates(candidate, args.candidate_sha256)
     finally:
         lock.unlink()
-    print(f"Promoted {candidate}\nVerified backup: {backup}")
 
 
 def main(argv=None):

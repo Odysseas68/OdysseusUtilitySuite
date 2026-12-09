@@ -18,12 +18,12 @@ Double-click **Retail Flight Times.bat** in Tools. The launcher prefers PowerShe
 
 The launcher respects the current execution policy. If script execution is blocked, consult the administrator or use the direct Python commands below. The console uses Python 3.9+ on PATH and needs a Lua 5.1 compiler on PATH for generation, promotion, and the regression suite.
 
-- **Generate** accepts filenames from the input directory and absolute paths inside it, with or without surrounding quotes. Enter OPEN to create or open the input directory. Build and locale are optional. Type RETAIL only after confirming the export contains exclusively Retail measurements.
-- **Review existing candidates** lists candidate directories, report counts, and hashes. Select an entry to open its folder or review report. Read the report and inspect the candidate before approving promotion.
-- **Promote reviewed candidate** requires explicit selection and two confirmations, YES and PROMOTE. The launcher passes the report hashes to Python. Python remains responsible for validating the candidate and baseline, backing up the current database, and replacing it atomically.
+- **Generate** uses the ignored default input, tmp/ous-data/retail-flight-times/inputs/update.txt, when you press Enter. Alternate filenames and absolute paths inside that directory may be quoted. Use OPEN to create or open the input directory or CANCEL to return. The launcher preserves your input file. Build and locale are optional. Type RETAIL only after confirming all measurements came from Retail.
+- **Review existing candidates** opens an aligned summary with database counts, signed growth, measurement counts, warnings, and a short preview of updated timings. Options 1–4 show paged additions, signed updates, removals, and warnings. Options 5–6 open the authoritative JSON report or candidate directory. Option 7 shows creation time, declarations, hashes, and available paths.
+- **Promote reviewed candidate** requires explicit selection, access to the same review menu, then option 8 and two case-sensitive confirmations, YES and PROMOTE. Lowercase confirmations cancel the operation. The launcher passes the report hashes to Python. Python remains responsible for validating the candidate and baseline, backing up the current database, and replacing it atomically.
 - **Open backup directory** opens it if one exists. **Run regression tests** runs the existing synthetic suite. **Help** explains the workflow and offers the underlying Python CLI help. **Exit** closes the console.
 
-At file and selection prompts, Enter cancels. At build and locale prompts, blank means unknown and CANCEL returns to the menu. A declined or incorrect promotion confirmation leaves production untouched. Completed and failed operations return to the menu.
+At candidate selection prompts, Enter cancels. At build and locale prompts, blank means unknown and CANCEL returns to the menu. A declined or incorrect promotion confirmation leaves production untouched. Completed and failed operations return to the menu.
 
 ### Operator acceptance
 
@@ -37,6 +37,12 @@ The operator later confirmed that Retail Flight Times.bat launched successfully 
 
 The operator generated, reviewed and promoted the first real Retail export through the interactive manager. The reviewed update grew the database from 15,605 to 15,642 timings, with 42 additions, three updated durations, five obsolete short-name aliases removed in favor of their full-name routes, and no ambiguous names. The promoted file matched the reviewed candidate byte-for-byte. The backup matched the original database and the export retained its original hash. The Git diff matched the reviewed record changes and the renderer's removal of the old comment header.
 
+### Final Task 3B.2 acceptance
+
+The operator accepted the updated PowerShell workflow, including default update.txt selection, the structured Midnight Arcane review, numeric alignment and grouping, pagination, signed duration changes, historical reports, technical details, and pre-promotion review. Lowercase yes cancelled the confirmation. Uppercase YES followed by PROMOTE completed a verified byte-identical no-change promotion.
+
+The final database still contains 15,642 timings and matches the approved promoted hash. The original verified backup is the only backup, the preserved export is unchanged, and both reviewed candidate pairs remain intact. Backup and candidate retention exceptions and failure handling were verified in automated temporary fixtures. This operator smoke test did not require a real backup or candidate to be pruned.
+
 ### Direct Python commands
 
 The operator identifies the existing FlightData.lua as a database of Retail measurements. Export timings via OUS2 Flight Master on Retail and save a copy of the input under tmp/ous-data/retail-flight-times/inputs/. Keep the original export. The tool leaves both the input and production database intact during generation.
@@ -47,10 +53,20 @@ The operator identifies the existing FlightData.lua as a database of Retail meas
 
 Review the generated FlightData.candidate.lua and review.json under tmp/ous-data/retail-flight-times/candidates/. The report lists additions, changed durations, removals, transfers, duplicate rows and ambiguous names. Identical duplicates collapse. Zero durations do not replace measured times. Unambiguous legacy transfers and cleanup are retained, and ambiguous measured timings stay in the candidate for review.
 
+A legacy transfer preserves the old duration when moving it to a fully qualified route with no measurement. A legacy replacement removes the old alias when a measured full-name route supersedes it. New reports record the replacement and both durations under `legacy_replacements`, separately from `legacy_transfers`. These links explain removals already counted in the semantic diff. A removal without an explicit link remains a warning. Historical reports still open and show replacement metadata as not recorded. The console does not infer missing links.
+
 After explicit operator approval, use the candidate path and the two SHA-256 values from the reviewed report:
 
     python -B Tools/update_retail_flight_times.py promote --candidate <candidate-path> --candidate-sha256 <candidate-hash> --baseline-sha256 <baseline-hash> --confirm-production
 
 Promotion verifies the reviewed hashes and the current baseline, checks Lua syntax, creates and verifies a uniquely named backup under tmp/ous-data/retail-flight-times/backups/, and atomically replaces FlightData.lua in the development checkout. Review the resulting database diff before any release or deployment. Local inputs, reports, candidates and backups are ignored by Git. Run python -B -m unittest discover -s Tools -p test_update_retail_flight_times.py for the synthetic-fixture tests.
+
+After a successful replacement and byte verification, Python keeps the newest three backups in its checksum-named format, including the backup just created. Retention uses file modification time and filename to break ties. It checks each eligible file's SHA-256 before removal and leaves older unmarked, unrelated, linked or unverified files alone. Cleanup problems are reported separately from successful promotion.
+
+If a candidate is byte-identical to the reviewed baseline, promotion still verifies the hashes, then leaves FlightData.lua and all backups intact. A formatting-only change is reported separately and still requires the normal promotion approval.
+
+After a verified replacement or a verified byte-identical promotion, Python also retires obsolete candidate pairs from the ignored Retail candidates directory. It keeps the newest three verified generated directories by report modification time, breaking ties by directory name. It also keeps the selected candidate and any older candidate whose reviewed baseline still matches the current database and whose bytes would change it. Those exceptions can leave more than three candidates. The tool checks the generated directory name, exact two-file layout, report metadata and candidate hash. Unrecognized, malformed, incomplete, modified or linked entries stay in place. The candidate and its report are retired as a pair, and cleanup failures are reported separately.
+
+Candidate retention does not run during generation, review, cancellation, or failed promotion. An identical promotion can retire obsolete candidates while leaving the database and all backups intact. Backup retention is a separate operation that runs only after a verified replacement.
 
 The current shared Flight Master and Flight Routing consumers can still fall back to bundled Retail timings on Forever. That runtime concern is outside this tool's scope. Future work needs to investigate a separate Forever timing store, Legacy perk-dependent durations, and client-specific database selection. Keep the two data sets separate and collect Forever measurements directly when that workflow is authorized.
