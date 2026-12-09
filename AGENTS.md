@@ -195,6 +195,8 @@ OUS2 theme and shell files load after the module engines and standalone Help UI.
 
 ### Retail / Forever Conditional Loading
 
+- Treat exact client builds as research evidence. Qualify production activation by supported client identity, version and Interface, plus relevant API capabilities and runtime safety checks. Require an exact build only for a demonstrated technical necessity, and document its justification, scope and removal conditions. Eligibility alone cannot establish compatibility with future maintenance builds. Preserve client isolation and fail safely when runtime checks fail.
+
 - Prefer one shared implementation for Retail and Forever. Use verified native game-type conditional TOC loading for modules unsupported on a client; do not infer client type solely from `WOW_PROJECT_ID`.
 - Guard optional module exports in shared callers and omit navigation when the corresponding engine is unavailable. Preserve TOC ordering and existing SavedVariables.
 - Delves is the current example: `xpbar_delves.lua` and `Config2\OUS2Page_Delves.lua` use `[AllowLoadGameType standard]`; shared XP Bar callers guard Delves exports and the XP Bar hub omits Delves navigation on Forever.

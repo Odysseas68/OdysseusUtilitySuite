@@ -34,6 +34,13 @@ local CHANGELOG_SOURCE = [=[
 
 All notable changes to **Odysseus Utility Suite** will be documented in this file.
 
+## [Version 1.1.2 - 2026-12-09]
+
+### Fixed
+- Fixed Forever Flight Map enhancements failing to activate after a client maintenance update. Removed the exact build requirement while retaining existing client compatibility and runtime safety checks. Verified on Forever 1.60.1 build 71346.
+
+---
+
 ## [Version 1.1.1 - 2026-12-09]
 
 ### Added

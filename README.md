@@ -12,7 +12,7 @@ OUS-owned code is licensed under the [MIT License](LICENSE). Bundled libraries a
 
 ## Versioning
 
-Current addon version **1.1.1**, build **2026-12-09**. OUS adopted Semantic Versioning 2.0.0 in v1.1.0. In **MAJOR.MINOR.PATCH**, MAJOR indicates breaking changes to documented compatibility, MINOR indicates compatible features or public API deprecations, and PATCH indicates compatible fixes. [Semantic Versioning 2.0.0 specification](https://semver.org/)
+Current addon version **1.1.2**, build **2026-12-09**. OUS adopted Semantic Versioning 2.0.0 in v1.1.0. In **MAJOR.MINOR.PATCH**, MAJOR indicates breaking changes to documented compatibility, MINOR indicates compatible features or public API deprecations, and PATCH indicates compatible fixes. [Semantic Versioning 2.0.0 specification](https://semver.org/)
 
 ## Modules
 
@@ -180,7 +180,7 @@ Forever Flight Map enhances the native taxi panel on Forever in Eastern Kingdoms
 - Quest direction, native travel guidance with a separately configurable landing segment, and coexistence with the cyan FlightRouting preview and FlightMaster.
 - Three native route visibility policies, **Blizzard Default**, **Restore on Mouse Leave**, and **Clean Idle**.
 
-In v1.1.0, the module defaults on with enhanced artwork, quest markers and interaction, quest tooltips, nearest-flight information, all three quest guidance lines and the legend. Zone names default off and route visibility defaults to Clean Idle. Existing saved settings take precedence. The engine is qualified for Forever 1.60.1.71309. Retail keeps its native flight map. [Compatibility and scoped acceptance](Documentation/OUS_RETAIL_FOREVER_COMPATIBILITY_AUDIT.md#phase-4d-release-follow-up--2026-12-07)
+The module defaults on with enhanced artwork, quest markers and interaction, quest tooltips, nearest-flight information, all three quest guidance lines and the legend. Zone names default off and route visibility defaults to Clean Idle. Existing saved settings take precedence. The v1.1.2 activation fix was verified on Forever 1.60.1 build 71346. Retail keeps its native flight map. [Compatibility and scoped acceptance](Documentation/OUS_RETAIL_FOREVER_COMPATIBILITY_AUDIT.md#phase-4d-release-follow-up--2026-12-07)
 Enhances taxi destination previews with itinerary sidebar, route hop breakdown, and custom line drawing on the flight map.
 
 ---

@@ -40,7 +40,7 @@ engine.questMarkerSizeRange = markerSizeRange
 local policies = { blizzard = true, restore = true, cleanIdle = true }
 
 local C_QuestLog, C_SuperTrack = C_QuestLog or {}, _G.C_SuperTrack or {}
-local expectedVersion, expectedBuild, expectedInterface = "1.60.1", "71309", 16001
+local expectedVersion, expectedInterface = "1.60.1", 16001
 
 local maxSlots, maxRows, maxHops, maxQuests = 512, 1024, 128, 256
 local stateByType = { CURRENT = 0, REACHABLE = 1, UNREACHABLE = 2 }
@@ -2161,10 +2161,10 @@ function engine.IsEnabled()
     return OdysseusDB ~= nil and OdysseusDB.modules ~= nil and OdysseusDB.modules.foreverFlightMap == true
 end
 
--- Activate enhancements only on the verified Forever build with the module enabled.
+-- Qualify the Forever version, interface and required APIs before observing taxi events.
 function engine.ApplySettings()
-    local version, build, _, interface = GetBuildInfo()
-    local supported = version == expectedVersion and tostring(build) == expectedBuild and interface == expectedInterface
+    local version, _, _, interface = GetBuildInfo()
+    local supported = version == expectedVersion and interface == expectedInterface
         and type(issecretvalue) == "function" and type(canaccessvalue) == "function" and type(GetTimePreciseSec) == "function"
         and type(C_Timer.NewTimer) == "function"
     local enabled = supported and engine.IsEnabled()
