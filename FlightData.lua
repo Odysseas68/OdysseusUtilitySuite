@@ -1,10 +1,3 @@
--- ============================================================
--- Addon   : OdysseusUtilitySuite
--- File    : FlightData.lua
--- Version : 2026.10.09
--- Desc    : Bundled flight travel-time database
--- ============================================================
-
 SFT_FlightData = {
     ["Aalgen Point"] = {
         ["Acherus: The Ebon Hold"] = 33,
@@ -293,7 +286,7 @@ SFT_FlightData = {
         ["Zabra'jin"] = 329,
     },
     ["Amani Foothold, Vaults of Atal'Utek"] = {
-        ["Tokka's Landing, The Coiled Isle"] = 88,
+        ["Tokka's Landing, The Coiled Isle"] = 97,
     },
     ["Amani'Zar Village, Zul'Aman"] = {
         ["Atal'Aman, Zul'Aman"] = 56,
@@ -2119,6 +2112,7 @@ SFT_FlightData = {
         ["Crown Guard Tower, Eastern Plaguelands"] = 103,
         ["Darkshire, Duskwood"] = 500,
         ["Eastwall Tower, Eastern Plaguelands"] = 155,
+        ["Fuselight, Badlands"] = 381,
         ["Greenwarden's Grove, Wetlands"] = 234,
         ["Hearthglen, Western Plaguelands"] = 85,
         ["Ironforge, Dun Morogh"] = 257,
@@ -2685,6 +2679,7 @@ SFT_FlightData = {
         ["Rebel Camp, Stranglethorn Vale"] = 48,
         ["Refuge Pointe, Arathi"] = 451,
         ["Sentinel Hill, Westfall"] = 87,
+        ["Shalewind Canyon, Redridge"] = 112,
         ["Shattered Beachhead, Blasted Lands"] = 103,
         ["Stormwind, Elwynn"] = 88,
         ["The Harborage, Swamp of Sorrows"] = 106,
@@ -3058,7 +3053,6 @@ SFT_FlightData = {
     },
     ["Dornogal"] = {
         ["Camp Murroch"] = 108,
-        ["Dunelle's Kindness"] = 86,
         ["Durgaz Cabin"] = 44,
         ["Faerin's Advance"] = 141,
         ["Gutterville"] = 148,
@@ -3080,11 +3074,13 @@ SFT_FlightData = {
         ["Wildcamp Ul'ar"] = 122,
     },
     ["Dornogal, Isle of Dorn"] = {
+        ["Dunelle's Kindness, Hallowfall"] = 98,
         ["Freywold Village, Isle of Dorn"] = 39,
         ["Gundargaz, The Ringing Deeps"] = 66,
     },
     ["Dragon's Mouth, Badlands"] = {
         ["Andorhal, Western Plaguelands"] = 396,
+        ["Bogpaddle, Swamp of Sorrows"] = 126,
         ["Dustwind Dig, Badlands"] = 36,
         ["Fuselight, Badlands"] = 54,
         ["Gol'Bolar Quarry, Dun Morogh"] = 140,
@@ -3686,6 +3682,7 @@ SFT_FlightData = {
     },
     ["Entrance Portal, Founder's Point"] = {
         ["Brumewood Hollow, Founder's Point"] = 28,
+        ["Stoneveil Ridge, Founder's Point"] = 20,
         ["Town Center, Founder's Point"] = 13,
     },
     ["Ephemeral Plains Alpha"] = {
@@ -4065,6 +4062,7 @@ SFT_FlightData = {
         ["The Menders' Stead, Western Plaguelands"] = 292,
         ["Thondroril River, Eastern Plaguelands"] = 254,
         ["Thorium Point, Searing Gorge"] = 593,
+        ["Torntusk Overlook, Zul'Aman"] = 193,
         ["Tranquillien, Eversong Woods"] = 57,
         ["Witherbark Bluffs, Zul'Aman"] = 123,
     },
@@ -4958,12 +4956,14 @@ SFT_FlightData = {
         ["Dornogal"] = 38,
         ["Dunelle's Kindness"] = 118,
         ["Durgaz Cabin"] = 65,
-        ["Gundargaz"] = 90,
         ["Mereldar"] = 175,
         ["Opportunity Point"] = 161,
         ["Rambleshire"] = 62,
         ["Shadowvein Point"] = 123,
         ["Tranquil Strand"] = 27,
+    },
+    ["Freywold Village, Isle of Dorn"] = {
+        ["Gundargaz, The Ringing Deeps"] = 102,
     },
     ["Frosthold"] = {
         ["Amberpine Lodge"] = 220,
@@ -5296,6 +5296,9 @@ SFT_FlightData = {
         ["Uktulut Pier"] = 134,
         ["Valdrakken"] = 29,
     },
+    ["Garden Shrine, Thaldraszus"] = {
+        ["Shifting Sands, Thaldraszus"] = 54,
+    },
     ["Garden of the Loa"] = {
         ["Atal'Gral"] = 87,
         ["Forlorn Ruins"] = 105,
@@ -5415,6 +5418,7 @@ SFT_FlightData = {
         ["Genesis Cradle Beta"] = 18,
     },
     ["Gilded Oaks, Founder's Point"] = {
+        ["Brumewood Hollow, Founder's Point"] = 37,
         ["Mear's Farm, Founder's Point"] = 31,
         ["Small Aerie, Founder's Point"] = 23,
         ["The Outer Banks, Founder's Point"] = 18,
@@ -5529,6 +5533,7 @@ SFT_FlightData = {
         ["Dustwind Dig, Badlands"] = 339,
         ["Eastvale Logging Camp, Elwynn"] = 56,
         ["Explorers' League Digsite, Stranglethorn"] = 203,
+        ["Flamestar Post, Burning Steppes"] = 222,
         ["Fort Livingston, Stranglethorn"] = 161,
         ["Furlbrow's Pumpkin Farm, Westfall"] = 69,
         ["Fuselight, Badlands"] = 254,
@@ -6042,19 +6047,24 @@ SFT_FlightData = {
     },
     ["Har'alnor, Harandar"] = {
         ["Har'athir, Harandar"] = 72,
+        ["Har'mara, Harandar"] = 70,
     },
     ["Har'athir"] = {
         ["The Den"] = 28,
     },
     ["Har'athir, Harandar"] = {
         ["Har'alnor, Harandar"] = 70,
+        ["Har'kuai, Harandar"] = 37,
     },
     ["Har'kuai, Harandar"] = {
         ["Har'alnor, Harandar"] = 75,
+        ["Har'athir, Harandar"] = 37,
+        ["Har'mara, Harandar"] = 62,
     },
     ["Har'mara, Harandar"] = {
         ["Har'alnor, Harandar"] = 68,
         ["Har'athir, Harandar"] = 66,
+        ["Har'kuai, Harandar"] = 61,
         ["The Den, Harandar"] = 65,
     },
     ["Hardwrench Hideaway"] = {
@@ -7063,7 +7073,6 @@ SFT_FlightData = {
         ["River's Heart"] = 437,
         ["Stars' Rest"] = 249,
         ["Taunka'le Village"] = 251,
-        ["The Argent Stand"] = 225,
         ["Unu'pe"] = 326,
         ["Valgarde Port"] = 81,
         ["Valiance Keep"] = 377,
@@ -7072,6 +7081,9 @@ SFT_FlightData = {
         ["Westguard Keep"] = 37,
         ["Wintergarde Keep"] = 187,
         ["Wyrmrest Temple"] = 236,
+    },
+    ["Kamagua, Howling Fjord"] = {
+        ["The Argent Stand, Zul'Drak"] = 219,
     },
     ["Karnum's Glade"] = {
         ["Astranaar"] = 196,
@@ -7294,6 +7306,23 @@ SFT_FlightData = {
         ["Thunder Bluff"] = 114,
         ["Vendetta Point"] = 198,
         ["Zoram'gar Outpost"] = 152,
+    },
+    ["Labyrinth, Akil'zon's Roost"] = {
+        ["Labyrinth, Chamber of Rites"] = 14,
+    },
+    ["Labyrinth, Chamber of Rites"] = {
+        ["Labyrinth, Akil'zon's Roost"] = 14,
+        ["Labyrinth, Halazzi's Lair"] = 16,
+    },
+    ["Labyrinth, Halazzi's Lair"] = {
+        ["Labyrinth, Chamber of Rites"] = 14,
+    },
+    ["Labyrinth, Jan'alai's Refuge"] = {
+        ["Labyrinth, Central Chamber"] = 12,
+        ["Labyrinth, Halazzi's Lair"] = 22,
+    },
+    ["Labyrinth, The Cave Towers"] = {
+        ["Labyrinth, Chamber of Rites"] = 22,
     },
     ["Lakeshire"] = {
         ["Acherus: The Ebon Hold"] = 582,
@@ -8015,6 +8044,7 @@ SFT_FlightData = {
     },
     ["Mear's Farm, Founder's Point"] = {
         ["Entrance Portal, Founder's Point"] = 34,
+        ["Gilded Oaks, Founder's Point"] = 26,
         ["Small Aerie, Founder's Point"] = 17,
         ["The Outer Banks, Founder's Point"] = 15,
     },
@@ -8369,6 +8399,7 @@ SFT_FlightData = {
         ["Darkshire, Duskwood"] = 122,
         ["Dragon's Mouth, Badlands"] = 56,
         ["Dustwind Dig, Badlands"] = 90,
+        ["Eastvale Logging Camp, Elwynn"] = 100,
         ["Explorers' League Digsite, Stranglethorn"] = 258,
         ["Farstrider Lodge, Loch Modan"] = 157,
         ["Flamestar Post, Burning Steppes"] = 77,
@@ -8393,6 +8424,9 @@ SFT_FlightData = {
     },
     ["Morqut Islet"] = {
         ["Rubyscale Outpost"] = 7,
+    },
+    ["Morqut Islet, Forbidden Reach"] = {
+        ["Shady Sanctuary, Ohn'ahran Plains"] = 19,
     },
     ["Morqut Village"] = {
         ["Algeth'era"] = 128,
@@ -10486,11 +10520,13 @@ SFT_FlightData = {
         ["Wanecrypt Hill"] = 42,
     },
     ["Sanctum of Light, Silvermoon City"] = {
+        ["Amani Foothold, Vaults of Atal'Utek"] = 126,
         ["Amani'Zar Village, Zul'Aman"] = 232,
         ["Atal'Aman, Zul'Aman"] = 183,
         ["Camp Stonewash, Zul'Aman"] = 161,
         ["Eastwall Tower, Eastern Plaguelands"] = 256,
         ["Fairbreeze Village, Eversong Woods"] = 50,
+        ["Hearthglen, Western Plaguelands"] = 237,
         ["Light's Hope Chapel, Eastern Plaguelands"] = 240,
         ["Shadebasin Watch, Zul'Aman"] = 149,
         ["Silverglade Refuge, Eversong Woods"] = 170,
@@ -11554,7 +11590,7 @@ SFT_FlightData = {
     },
     ["Silver Tide Hollow, Vashj'ir"] = {
         ["Darkbreak Cove, Vashj'ir"] = 97,
-        ["Sandy Beach, Vashj'ir"] = 36,
+        ["Sandy Beach, Vashj'ir"] = 57,
         ["Smuggler's Scar, Vashj'ir"] = 71,
         ["Tranquil Wash, Vashj'ir"] = 43,
         ["Voldrin's Hold, Vashj'ir"] = 89,
@@ -11785,6 +11821,9 @@ SFT_FlightData = {
         ["Ruby Life Pools"] = 41,
         ["Valdrakken"] = 76,
         ["Wingrest Embassy"] = 34,
+    },
+    ["Skytop Observatory, The Waking Shores"] = {
+        ["Life Vault Ruins, The Waking Shores"] = 21,
     },
     ["Slabchisel's Survey, Wetlands"] = {
         ["Aerie Peak, The Hinterlands"] = 181,
@@ -12056,6 +12095,9 @@ SFT_FlightData = {
         ["Thargad's Camp"] = 175,
         ["Windshear Hold"] = 63,
     },
+    ["Stardust Spire, Ashenvale"] = {
+        ["Whisperwind Grove, Felwood"] = 217,
+    },
     ["Stars' Rest"] = {
         ["Amber Ledge"] = 172,
         ["Amberpine Lodge"] = 98,
@@ -12323,6 +12365,7 @@ SFT_FlightData = {
     ["Stoneveil Ridge, Founder's Point"] = {
         ["Brumewood Hollow, Founder's Point"] = 18,
         ["Entrance Portal, Founder's Point"] = 17,
+        ["Gilded Oaks, Founder's Point"] = 42,
         ["Town Center, Founder's Point"] = 17,
     },
     ["Stormfeather Outpost"] = {
@@ -13057,10 +13100,12 @@ SFT_FlightData = {
         ["Hellfire Peninsula"] = 149,
         ["Honor Hold"] = 87,
         ["Orebor Harborage"] = 144,
-        ["Shattrath"] = 143,
         ["Sylvanaar"] = 172,
         ["Telaar"] = 206,
         ["Telredor"] = 65,
+    },
+    ["Temple of Telhamat, Hellfire Peninsula"] = {
+        ["Shattrath, Terokkar Forest"] = 178,
     },
     ["Temple of the Prophet"] = {
         ["Atal'Dazar"] = 17,
@@ -13219,11 +13264,13 @@ SFT_FlightData = {
         ["Nijel's Point"] = 108,
         ["Northwatch Expedition Base Camp"] = 102,
         ["Shrine of Aviana"] = 403,
-        ["Stardust Spire"] = 87,
         ["Thargad's Camp"] = 143,
         ["Thunk's Abode"] = 138,
         ["Tower of Estulan"] = 281,
         ["Windshear Hold"] = 84,
+    },
+    ["Thal'darah Overlook, Stonetalon Mountains"] = {
+        ["Stardust Spire, Ashenvale"] = 98,
     },
     ["Thargad's Camp"] = {
         ["Astranaar"] = 242,
@@ -13718,7 +13765,7 @@ SFT_FlightData = {
         ["Menethil Harbor, Wetlands"] = 388,
         ["Morgan's Vigil, Burning Steppes"] = 102,
         ["Refuge Pointe, Arathi"] = 403,
-        ["Sentinel Hill, Westfall"] = 182,
+        ["Sentinel Hill, Westfall"] = 174,
         ["Shattered Beachhead, Blasted Lands"] = 79,
         ["Stormwind, Elwynn"] = 160,
     },
@@ -14811,7 +14858,9 @@ SFT_FlightData = {
     },
     ["Tokka's Landing, The Coiled Isle"] = {
         ["Amani Foothold, Vaults of Atal'Utek"] = 88,
+        ["Amani'Zar Village, Zul'Aman"] = 207,
         ["Sanctum of Light, Silvermoon City"] = 436,
+        ["Shadebasin Watch, Zul'Aman"] = 290,
     },
     ["Tol Dagor"] = {
         ["Arom's Stand"] = 175,
@@ -14835,6 +14884,8 @@ SFT_FlightData = {
         ["Camp Stonewash, Zul'Aman"] = 138,
         ["Sanctum of Light, Silvermoon City"] = 229,
         ["Shadebasin Watch, Zul'Aman"] = 126,
+        ["Tokka's Landing, The Coiled Isle"] = 263,
+        ["Witherbark Bluffs, Zul'Aman"] = 119,
     },
     ["Tortaka Refuge"] = {
         ["Atal'Gral"] = 178,
@@ -14911,6 +14962,8 @@ SFT_FlightData = {
     },
     ["Town Center, Founder's Point"] = {
         ["Entrance Portal, Founder's Point"] = 19,
+        ["Gilded Oaks, Founder's Point"] = 33,
+        ["Mear's Farm, Founder's Point"] = 32,
         ["Stoneveil Ridge, Founder's Point"] = 28,
         ["The Outer Banks, Founder's Point"] = 24,
     },
@@ -15025,6 +15078,7 @@ SFT_FlightData = {
         ["The Menders' Stead, Western Plaguelands"] = 248,
         ["Thondroril River, Eastern Plaguelands"] = 211,
         ["Torntusk Overlook, Zul'Aman"] = 141,
+        ["Witherbark Bluffs, Zul'Aman"] = 159,
     },
     ["Transitus Shield"] = {
         ["Agmar's Hammer"] = 137,
@@ -15182,6 +15236,9 @@ SFT_FlightData = {
         ["Shady Sanctuary"] = 155,
         ["Temporal Conflux"] = 130,
         ["Valdrakken"] = 91,
+    },
+    ["Uktulut Backwater, The Waking Shores"] = {
+        ["Uktulut Pier, The Waking Shores"] = 24,
     },
     ["Uktulut Outpost"] = {
         ["Broadhoof Outpost"] = 34,
@@ -16673,6 +16730,7 @@ SFT_FlightData = {
         ["Amani'Zar Village, Zul'Aman"] = 112,
         ["Atal'Aman, Zul'Aman"] = 73,
         ["Camp Stonewash, Zul'Aman"] = 42,
+        ["Terrace of the Sun, Isle of Quel'Danas"] = 231,
         ["Torntusk Overlook, Zul'Aman"] = 121,
     },
     ["Wolf's Den"] = {

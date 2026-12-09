@@ -31,6 +31,10 @@ The operator accepted the Midnight Arcane console when running the PowerShell sc
 
 BAT validation was limited to locating the script in a path containing spaces and reporting and preserving the startup error code when Windows PowerShell 5.1 blocked script execution. Full interactive acceptance applies to the direct PowerShell 7.7.0 launch.
 
+### First Retail data promotion
+
+The operator generated, reviewed and promoted the first real Retail export through the interactive manager. The reviewed update grew the database from 15,605 to 15,642 timings, with 42 additions, three updated durations, five obsolete short-name aliases removed in favor of their full-name routes, and no ambiguous names. The promoted file matched the reviewed candidate byte-for-byte. The backup matched the original database and the export retained its original hash. The Git diff matched the reviewed record changes and the renderer's removal of the old comment header.
+
 ### Direct Python commands
 
 The operator identifies the existing FlightData.lua as a database of Retail measurements. Export timings via OUS2 Flight Master on Retail and save a copy of the input under tmp/ous-data/retail-flight-times/inputs/. Keep the original export. The tool leaves both the input and production database intact during generation.
