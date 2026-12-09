@@ -26,6 +26,11 @@ Directory_List.txt
 *.sublime-workspace
 *.code-workspace
 
+# Python tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
 # Build and Packaging Artifacts (For when you eventually make .zip files for CurseForge)
 *.zip
 *.rar

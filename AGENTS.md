@@ -783,6 +783,10 @@ When producing code for the user to paste manually:
 - Source compatibility does not establish full runtime compatibility. Test relevant changes in both Retail and Forever, recording the actual client build, character level/class, settings and observed conditions/results. Keep untested scenarios explicitly pending; error-free startup does not establish broad compatibility.
 - Use [the Retail / Forever compatibility audit](Documentation/OUS_RETAIL_FOREVER_COMPATIBILITY_AUDIT.md) for detailed findings and native validation status rather than duplicating its module matrix or checklists here.
 
+## Development Python Tools
+
+Use descriptive snake_case filenames for Python tools. Give each tool a module docstring that states its purpose, data scope, inputs, outputs, affected production files, safety mechanisms, dependencies, and basic usage.
+
 ## Standalone Lua 5.1 Validation
 
 The standalone interpreter at `C:\Tools\Lua51\lua5.1.exe` and compiler/parser at `C:\Tools\Lua51\luac5.1.exe` are both PUC-Rio Lua 5.1.5, validated to launch successfully inside Codex. Use these explicit absolute paths from the OUS repository root in PowerShell:
