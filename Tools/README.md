@@ -4,7 +4,39 @@ Run these commands from the dedicated OUS development checkout. Use Python 3.9 o
 
 ## Release packaging
 
-Run python -B Tools/package_release.py --dry-run to review the production inventory. Run python -B Tools/package_release.py only during authorized release preparation to create the staged addon and manifest under release/staging/. The staging command replaces its fixed staging outputs and does not create a ZIP. production_assets.txt lists approved runtime artwork. The packager also selects TOC and transitive XML dependencies and approved legal files. Follow the [OUS Release Manager](../.github/skills/ous-release-manager/SKILL.md) for archive preparation and publication gates.
+### Release Packager Manager
+
+Launch **Release Packager.bat** from Tools or run the PowerShell script directly. The BAT prefers PowerShell 7 from PATH and falls back to Windows PowerShell 5.1 only when PowerShell 7 is unavailable. It respects the selected host's execution policy.
+
+    & '.\Tools\release_packager.ps1'
+
+- **Preview production files** reads the actual TOC and shows the version, client interfaces, selected files and byte count, database paths, legal files, and dependency checks. The file list is paginated. Preview is read-only.
+- **Create release package** shows the ZIP filename, destination, and warnings before requiring the exact uppercase token PACKAGE. It binds approval to the previewed inventory. Python writes the verified ZIP and its matching versioned .manifest.json sidecar to release/. ZIP entries use the build date and sorted paths. Existing archives and their manifests are preserved, and the manager leaves release/staging/ intact.
+- **Review and validate existing package** validates a selected ZIP in place. It checks the archive entry paths, CRCs, TOC metadata, and exact-case TOC/XML dependencies. A matching versioned sidecar provides a separate file membership, size, and hash check. Historical archives are evaluated against their own layout. A missing sidecar is reported as unavailable.
+- **Technical details** shows the archive and manifest paths and SHA-256 values, packaged TOC metadata, ZIP entry timestamps when uniform, and whether source comparison was performed. A ZIP timestamp does not establish the creation time. The CLI can check an explicitly selected historical manifest or compare an archive to the current source checkout.
+- **Open release directory**, **Run regression tests**, and **Help** are also available. This tool prepares local packages. Release metadata changes, Git publication, GitHub releases, and deployment remain separate approval steps.
+
+For acceptance testing without touching release/, choose a fresh ignored output directory:
+
+    $fixture = Join-Path $PWD ('tmp\packager-acceptance-' + [guid]::NewGuid().ToString('N'))
+    & '.\Tools\release_packager.ps1' -OutputDirectory $fixture
+
+Preview, cancel a creation with lowercase package, then use PACKAGE to build in the isolated directory. Review the ZIP and sidecar, open the technical details, and try creating the same version again to verify refusal.
+
+### Task 3E acceptance
+
+The operator accepted the Release Packager Manager after testing with an isolated output directory. The validated v1.1.2 fixture contained 120 production files, including all three Data/ databases. ZIP CRCs and manifest membership, sizes, and hashes passed. Automated PowerShell fixtures verified cancellation, package creation and review, pagination, and refusal to overwrite. All 17 packaging regressions passed, along with Windows PowerShell 5.1 syntax and BAT host-selection and exit-code checks. Existing release archives and staging evidence were preserved.
+
+### Direct Python commands
+
+    python -B Tools/package_release.py --preview
+    python -B Tools/package_release.py --create --confirm PACKAGE --output-dir tmp/packager-acceptance
+    python -B Tools/package_release.py --inspect <zip-path>
+    python -B Tools/package_release.py --inspect <zip-path> --manifest <manifest-path> --compare-source
+
+Use --expected-inventory with the inventory_sha256 from a preview to require an exact inventory match at creation. Use --output-dir to place test outputs under the checkout's tmp/. Omit it for normal local release packaging. Creation refuses an existing versioned ZIP or sidecar. Inspection accepts stored or deflated entries and rejects unsafe or unsupported archive structures without extracting them.
+
+The existing --dry-run remains a read-only inventory listing. Running package_release.py with no operation still replaces the fixed staging outputs under release/staging/ and creates no ZIP. Use that legacy command only when replacing staging outputs is authorized. The packager selects TOC and transitive XML dependencies, assets listed in production_assets.txt, and approved legal files. Follow the [OUS Release Manager](../.github/skills/ous-release-manager/SKILL.md) for release approval and publication.
 
 Run python -B -m unittest discover -s Tools -p test_package_release.py for the packager's temporary-fixture tests.
 
