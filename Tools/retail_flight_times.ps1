@@ -18,6 +18,8 @@ Promotion requires review confirmation and the exact word PROMOTE.
 PS> & '.\Tools\retail_flight_times.ps1'
 #>
 
+param([switch]$AsSubmenu)
+
 $ErrorActionPreference = 'Stop'
 $repository = Split-Path -Parent $PSScriptRoot
 $toolPath = Join-Path $PSScriptRoot 'update_retail_flight_times.py'
@@ -472,9 +474,10 @@ try {
     $pythonPath = $python.Source
     & $pythonPath -B -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)'
     if ($LASTEXITCODE -ne 0) { throw 'Python 3.9 or later must be available as python on PATH.' }
-    Set-Location -LiteralPath $repository
+    if (-not $AsSubmenu) { Set-Location -LiteralPath $repository }
 } catch {
     Write-Host "ERROR: Startup failed. $($_.Exception.Message)" -ForegroundColor Red
+    if ($AsSubmenu) { return }
     exit 1
 }
 
@@ -485,7 +488,7 @@ $menu = [ordered]@{
     '4' = 'Open backup directory'
     '5' = 'Run regression tests'
     '6' = 'Help'
-    '0' = 'Exit'
+    '0' = $(if ($AsSubmenu) { 'Return to main menu' } else { 'Exit' })
 }
 
 while ($true) {
@@ -500,7 +503,10 @@ while ($true) {
         Write-Host $option.Value -ForegroundColor White
     }
     $choice = Read-ConsoleInput 'Select an option'
-    if ($null -eq $choice -or $choice -eq '0') { exit 0 }
+    if ($null -eq $choice -or $choice -eq '0') {
+        if ($AsSubmenu) { return }
+        exit 0
+    }
     try {
         switch ($choice) {
             '1' { New-TimingCandidate }

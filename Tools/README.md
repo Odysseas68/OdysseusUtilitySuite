@@ -70,3 +70,42 @@ After a verified replacement or a verified byte-identical promotion, Python also
 Candidate retention does not run during generation, review, cancellation, or failed promotion. An identical promotion can retire obsolete candidates while leaving the database and all backups intact. Backup retention is a separate operation that runs only after a verified replacement.
 
 The current shared Flight Master and Flight Routing consumers can still fall back to bundled Retail timings on Forever. That runtime concern is outside this tool's scope. Future work needs to investigate a separate Forever timing store, Legacy perk-dependent durations, and client-specific database selection. Keep the two data sets separate and collect Forever measurements directly when that workflow is authorized.
+
+## Retail Flight Data Manager
+
+Launch **Retail Flight Data.bat** from Tools or run the PowerShell entry point directly:
+
+    & '.\Tools\retail_flight_data.ps1'
+
+The launcher prefers PowerShell 7 from PATH and falls back to Windows PowerShell 5.1 when PowerShell 7 is unavailable. It respects the selected host's execution policy and returns that host's exit code. The main menu shows the development checkout and opens Flight Times Manager, Taxi Routes Manager, or Help. Enter 0 in a submenu to return to the main menu. The existing **Retail Flight Times.bat** and direct PowerShell script still work independently. For standalone routing, run the following command and use 0 to exit.
+
+    & '.\Tools\retail_taxi_routes.ps1'
+
+Flight Times maintains FlightData.lua from OUS2 timing exports. Taxi Routes maintains Odysseus_RoutingDB.lua from wow.export CSVs. The two Python engines, candidates, and backups are independent and both tools require Retail-only inputs.
+
+### Taxi routing workflow
+
+1. Choose **Generate taxi routing candidate** and press Enter to use D:\Wow.export.data\TaxiNodes.csv and D:\Wow.export.data\TaxiPath.csv. You can enter alternate paths, including quoted paths with spaces. OPEN opens the relevant input folder. CANCEL returns to the menu. Inputs are read in place. TaxiPathNode.csv is outside this workflow.
+2. Enter any known build, locale, wow.export version and export date, then type RETAIL exactly. The report records these as operator declarations and leaves unknown fields unknown. Per-file modification times are filesystem metadata. CSV validation establishes file structure, references and the exact input hashes. Client, build and locale require independent provenance before they can be treated as verified.
+3. Choose **Review existing candidates** for node and directed connection totals, signed growth, paginated changes, and warnings. Review includes validation outcomes, excluded node identities and zero-endpoint path IDs, technical details, and links to the full JSON and candidate directory. An edge always identifies its source and destination in order.
+4. Choose **Promote reviewed candidate**, select and review the exact candidate, then choose **Continue to production confirmation**. Type YES and PROMOTE exactly. A different token cancels. Python checks the reviewed candidate and baseline hashes and semantic changes, rejects a stale baseline or a modified candidate, validates Lua 5.1 syntax, verifies the backup, and replaces the development database atomically. A formatting-only change can still change file bytes. A verified byte-identical promotion leaves the database and all backups untouched.
+
+The report pairs Odysseus_RoutingDB.candidate.lua with review.json under the Git-ignored tmp/ous-data/retail-taxi-routes/candidates/. It records provenance, hashes, parsed CSV metadata, before/after counts, individual changes and validation concerns. The graph uses the existing node ID, label, directed edge and cost schema. The name filters, Labyrinth label exceptions, accepted identical duplicates and zero/filtered endpoint exclusions follow the legacy builder. Conflicting identities or costs, malformed records and missing positive endpoints abort generation.
+
+Changed promotions keep the newly verified routing backup and up to two other verified recent backups under tmp/ous-data/retail-taxi-routes/backups/. Candidate housekeeping runs after successful changed or byte-identical promotion. It keeps the three newest verified pairs, the selected pair, and older changed candidates that are still actionable against the current baseline. Ties use the entry name after modification time. Unrecognized or unsafe paths, incomplete pairs, unexpected files and checksum failures leave the affected entries untouched. Cleanup problems are reported separately from promotion. Legacy Scripts files and working directories are separate.
+
+    python -B Tools/build_retail_taxi_routes.py generate --client retail
+    python -B Tools/build_retail_taxi_routes.py generate --client retail --nodes "D:\Exports\Taxi Nodes.csv" --paths "D:\Exports\Taxi Paths.csv"
+    python -B Tools/build_retail_taxi_routes.py promote --candidate <reviewed-candidate-lua> --candidate-sha256 <reviewed-candidate-hash> --baseline-sha256 <reviewed-baseline-hash> --confirm-production
+
+Generation accepts optional --build, --locale, --export-version and --export-date declarations. Use --date YYYY.MM.DD to set the rendered header date explicitly. Add --approve-existing-changes only after reviewing and approving removals or changes to existing records. Both operations accept --luac for an explicit Lua 5.1 compiler path.
+
+### Task 3C validation
+
+Run python -B -m unittest discover -s Tools -p test_build_retail_taxi_routes.py for the routing fixtures. Validation completed before operator review included 16 routing regressions, all 21 Flight Times regressions, Windows PowerShell 5.1 syntax, PowerShell 7 console fixtures, BAT host-selection and exit-code fixtures, legacy generator parity, and real-data candidate generation. Cancellation, changed promotion, verified backup, byte-identical promotion, and retention were validated with automated disposable fixtures.
+
+The operator accepted the unified manager layout and BAT launcher, both submenu return paths, and the Taxi Routes structured review and technical details. All displayed hashes matched the generation report. Operator acceptance covered review only.
+
+The operator-declared Retail export from 2026-12-10 01:57 produced a candidate that retained all 1,007 taxi nodes and 4,041 directed connections, with zero semantic changes. The only byte difference was the Lua header date. The operator decided to keep the candidate and its report as evidence and leave the production routing database unchanged.
+
+The historical report displays Europe/Bucharest because that timezone was manually supplied in the generation command's export-date argument. The operator confirmed Europe/Athens as the correct timezone. Both zones were UTC+02:00 on the export date. The original report is preserved. The tool records the date text supplied by the operator and uses separate fields for filesystem timestamps.
