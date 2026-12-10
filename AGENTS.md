@@ -152,9 +152,9 @@ The TOC order is strict. Do not reorder unless explicitly instructed.
 4. `Libs\LibDBIcon-1.0\lib.xml`
 5. `Libs\LibSharedMedia-3.0\LibSharedMedia-3.0.lua`
 6. `Core.lua` — creates OUS namespace, DB init, debug engine, slash commands
-7. `FlightData.lua` — flight timing database
-8. `xpbar_data.lua` — XP/rep data tables
-9. `Odysseus_RoutingDB.lua` — flight routing database
+7. `Data/FlightData.lua` — flight timing database
+8. `Data/ReputationDB.lua` — reputation faction metadata
+9. `Data/FlightRoutingDB.lua` — flight routing database
 10. `AutoRemountSpells.lua` — AutoRemount spell ID database
 11. `StatsBarSpecPriority.lua` — StatsBar spec priority database
 12. `OpenablesDB.lua` — Openables item database
@@ -333,7 +333,7 @@ Config2\OUS2ScaleControl.lua
 Config2\OUS2Page_*.lua
 ```
 
-Existing OUS files remain flat in the addon root. Do not move them until Phase 6 is explicitly approved.
+Keep existing addon root files in place unless a move is explicitly approved. Shared generated databases live under Data/.
 
 ### OUS2 Namespaces
 
@@ -572,8 +572,8 @@ Files:
 
 - `Flightmaster.lua`
 - `FlightRouting.lua`
-- `FlightData.lua`
-- `Odysseus_RoutingDB.lua`
+- `Data/FlightData.lua`
+- `Data/FlightRoutingDB.lua`
 
 Rules:
 
@@ -785,6 +785,8 @@ When producing code for the user to paste manually:
 
 ## Development Python Tools
 
+Shared generated timing, taxi routing, and reputation production databases live under `Data/`. Keep exports, candidates, and backups outside the production database directory.
+
 Use descriptive snake_case filenames for Python tools. Give each tool a module docstring that states its purpose, data scope, inputs, outputs, affected production files, safety mechanisms, dependencies, and basic usage.
 
 Interactive Windows maintenance tools use a thin BAT entry point and a Windows PowerShell console. Python owns business logic and data safety. Keep each responsibility in its own layer. Use Magenta for titles and menu numbers, Cyan for headings and prompts, Green for success, Yellow for warnings and confirmations, Red for errors, White for normal text, and DarkGray for secondary text. Include text labels for status messages.
@@ -906,8 +908,8 @@ Use when editing:
 
 - `Flightmaster.lua`
 - `FlightRouting.lua`
-- `FlightData.lua`
-- `Odysseus_RoutingDB.lua`
+- `Data/FlightData.lua`
+- `Data/FlightRoutingDB.lua`
 
 Rules:
 

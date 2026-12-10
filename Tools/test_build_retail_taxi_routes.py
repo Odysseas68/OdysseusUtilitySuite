@@ -27,7 +27,8 @@ class RoutingTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
-        self.target = self.root / "Odysseus_RoutingDB.lua"
+        self.target = self.root / routes.PRODUCTION_LUA.relative_to(routes.ROOT)
+        self.target.parent.mkdir()
         self.workspace = self.root / "working"
         state = patch.multiple(routes, PRODUCTION_LUA=self.target, WORKSPACE=self.workspace)
         state.start()
@@ -168,6 +169,31 @@ class RoutingTests(unittest.TestCase):
         self.assertIn(report["baseline_sha256"], backup.name)
         self.assertEqual(self.target.read_bytes(), (directory / routes.CANDIDATE_NAME).read_bytes())
 
+    def test_historical_pair_can_be_promoted_with_original_reviewed_hashes(self):
+        directory, report = self.generate()
+        new_candidate = directory / routes.CANDIDATE_NAME
+        candidate = new_candidate.rename(directory / routes.HISTORICAL_CANDIDATE_NAME)
+        data = candidate.read_bytes().replace(b"-- File    : FlightRoutingDB.lua",
+                                              b"-- File    : Odysseus_RoutingDB.lua")
+        candidate.write_bytes(data)
+        report["candidate_sha256"] = routes.sha256(data)
+        review = directory / routes.REPORT_NAME
+        review.write_text(json.dumps(report), encoding="utf-8")
+        reviewed = review.read_bytes()
+
+        with self.assertRaisesRegex(ValueError, "Unexpected candidate directory contents"):
+            routes.inspect_candidate(directory)
+        with self.assertRaisesRegex(routes.ValidationError, "Reviewed hashes"):
+            self.promotion(directory, report, candidate=candidate, candidate_sha256="0" * 64)
+        candidate.write_bytes(data + b"\n")
+        with self.assertRaisesRegex(routes.ValidationError, "match the reviewed report"):
+            self.promotion(directory, report, candidate=candidate)
+        candidate.write_bytes(data)
+        self.promotion(directory, report, candidate=candidate)
+        self.assertEqual(self.target.read_bytes(), data)
+        self.assertEqual(candidate.read_bytes(), data)
+        self.assertEqual(review.read_bytes(), reviewed)
+
     def test_atomic_failure_keeps_baseline_backup_and_candidates(self):
         directory, report = self.generate()
         with patch.object(routes.os, "replace", side_effect=OSError("replacement blocked")), \
@@ -180,7 +206,7 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(self.target.read_bytes(), self.baseline)
         backup, = (self.workspace / "backups").iterdir()
         self.assertEqual(backup.read_bytes(), self.baseline)
-        self.assertEqual(list(self.root.glob(".taxi-routes-promotion-*")), [])
+        self.assertEqual(list(self.target.parent.glob(".taxi-routes-promotion-*")), [])
         self.assertTrue(directory.is_dir())
         self.assertFalse((self.workspace / "promotion.lock").exists())
 
@@ -203,7 +229,7 @@ class RoutingTests(unittest.TestCase):
     def backup(self, root, index, verified=True):
         content = str(index).encode()
         digest = routes.sha256(content) if verified else "0" * 64
-        path = root / f"Odysseus_RoutingDB.lua.bak-sha256-{digest}-{index:08d}"
+        path = root / f"FlightRoutingDB.lua.bak-sha256-{digest}-{index:08d}"
         path.write_bytes(content)
         os.utime(path, (1000 + index, 1000 + index))
         return path
@@ -215,10 +241,12 @@ class RoutingTests(unittest.TestCase):
         invalid = self.backup(backups, 4, verified=False)
         unrelated = backups / "manual.bak"
         unrelated.write_bytes(b"keep")
+        historical = backups / f"Odysseus_RoutingDB.lua.bak-sha256-{routes.sha256(b'legacy')}-12345678"
+        historical.write_bytes(b"legacy")
         directory, report = self.generate()
         self.promotion(directory, report)
         self.assertEqual([path.exists() for path in old], [False, False, True, True])
-        self.assertTrue(invalid.exists() and unrelated.exists())
+        self.assertTrue(invalid.exists() and unrelated.exists() and historical.exists())
 
     def test_candidate_retention_verified_pairs_ties_and_safety_exceptions(self):
         self.target.write_bytes(routes.render_lua(*EXPECTED, DATE))

@@ -1,7 +1,7 @@
 """Build reviewed Retail taxi routes from UTF-8 TaxiNodes and TaxiPath CSVs.
 
 Python 3.9+ and a Lua 5.1 compiler are required. Generate reads both CSVs
-and Odysseus_RoutingDB.lua and writes only a new pair under the ignored
+and Data/FlightRoutingDB.lua and writes only a new pair under the ignored
 Retail taxi routes workspace. Promote requires the reviewed hashes and
 explicit approval, validates the graph, and backs up before atomic replacement.
 Client and export provenance are operator declarations.
@@ -28,12 +28,13 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT = SCRIPT_DIR.parent
 NODE_CSV = Path(r"D:\Wow.export.data\TaxiNodes.csv")
 PATH_CSV = Path(r"D:\Wow.export.data\TaxiPath.csv")
-PRODUCTION_LUA = ROOT / "Odysseus_RoutingDB.lua"
+PRODUCTION_LUA = ROOT / "Data" / "FlightRoutingDB.lua"
 WORKSPACE = ROOT / "tmp" / "ous-data" / "retail-taxi-routes"
-CANDIDATE_NAME = "Odysseus_RoutingDB.candidate.lua"
+CANDIDATE_NAME = "FlightRoutingDB.candidate.lua"
+HISTORICAL_CANDIDATE_NAME = "Odysseus_RoutingDB.candidate.lua"
 REPORT_NAME = "review.json"
 CANDIDATE_DIRECTORY_NAME = re.compile(r"review-[a-z0-9_]{8}")
-VERIFIED_BACKUP = re.compile(r"Odysseus_RoutingDB\.lua\.bak-sha256-([a-f0-9]{64})-[a-z0-9_]{8}")
+VERIFIED_BACKUP = re.compile(r"FlightRoutingDB\.lua\.bak-sha256-([a-f0-9]{64})-[a-z0-9_]{8}")
 SHA256_TEXT = re.compile(r"[a-f0-9]{64}")
 BACKUP_LIMIT = 3
 CANDIDATE_LIMIT = 3
@@ -304,7 +305,7 @@ def render_lua(nodes, routes, stamp):
     if not re.fullmatch(r"\d{4}\.\d{2}\.\d{2}", stamp):
         raise ValidationError("Header date must be YYYY.MM.DD")
     date.fromisoformat(stamp.replace(".", "-"))
-    lines = ["-- Addon   : OdysseusUtilitySuite", "-- File    : Odysseus_RoutingDB.lua",
+    lines = ["-- Addon   : OdysseusUtilitySuite", "-- File    : FlightRoutingDB.lua",
              "-- Version : " + stamp, "-- Desc    : Taxi node names and route database",
              "-- ================================================", "local addonName, OUS = ...", "",
              "OUS.TaxiNodes = {"]
@@ -422,13 +423,13 @@ def prune_backups(new_backup):
         print(f"WARNING: Backup retention could not complete: {error}", file=sys.stderr)
 
 
-def read_candidate_pair(directory):
+def read_candidate_pair(directory, candidate_name=CANDIDATE_NAME):
     """Read only the two regular, unlinked files in a complete candidate directory."""
     directory = safe_path(directory)
-    if not directory.is_dir() or {entry.name for entry in directory.iterdir()} != {CANDIDATE_NAME, REPORT_NAME}:
+    if not directory.is_dir() or {entry.name for entry in directory.iterdir()} != {candidate_name, REPORT_NAME}:
         raise ValueError("Unexpected candidate directory contents")
     files = {}
-    for name in (CANDIDATE_NAME, REPORT_NAME):
+    for name in (candidate_name, REPORT_NAME):
         entry = safe_path(directory / name)
         info = entry.lstat()
         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
@@ -444,8 +445,8 @@ def inspect_candidate(directory):
     return (report["baseline_sha256"], report["candidate_sha256"], sha256(files[REPORT_NAME]))
 
 
-def validate_candidate_pair(files):
-    candidate = files[CANDIDATE_NAME]
+def validate_candidate_pair(files, candidate_name=CANDIDATE_NAME):
+    candidate = files[candidate_name]
     report = json.loads(files[REPORT_NAME])
     if not isinstance(report, dict) or report.get("schema") != REVIEW_SCHEMA:
         raise ValueError("Expected a candidate report object")
@@ -650,7 +651,7 @@ def promote(args):
         raise ValidationError("Promotion requires explicit --confirm-production approval")
     root = safe_path(WORKSPACE / "candidates")
     candidate = safe_path(args.candidate)
-    if (candidate.name != CANDIDATE_NAME or candidate.parent.parent != root
+    if (candidate.name not in (CANDIDATE_NAME, HISTORICAL_CANDIDATE_NAME) or candidate.parent.parent != root
             or not CANDIDATE_DIRECTORY_NAME.fullmatch(candidate.parent.name)):
         raise ValidationError(f"Select a generated {CANDIDATE_NAME} under {root}")
 
@@ -658,8 +659,9 @@ def promote(args):
     with lock.open("xb"):
         pass
     try:
-        files = read_candidate_pair(candidate.parent)
-        report = validate_candidate_pair(files)
+        # Historical pairs may be promoted under the same checks, but retention only recognizes new names.
+        files = read_candidate_pair(candidate.parent, candidate.name)
+        report = validate_candidate_pair(files, candidate.name)
         if (args.candidate_sha256 != report["candidate_sha256"]
                 or args.baseline_sha256 != report["baseline_sha256"]):
             raise ValidationError("Reviewed hashes do not match the candidate report")
@@ -668,7 +670,7 @@ def promote(args):
         previous = target.read_bytes()
         if sha256(previous) != args.baseline_sha256:
             raise ValidationError("Production baseline changed since review")
-        data = files[CANDIDATE_NAME]
+        data = files[candidate.name]
         delta = changes(parse_lua(previous), parse_lua(data))
         if delta != report["changes"]:
             raise ValidationError("Reviewed semantic changes do not match the candidate and baseline")
@@ -678,7 +680,7 @@ def promote(args):
 
         if data == previous:
             validate_temp(candidate, data, args.luac)
-            if read_candidate_pair(candidate.parent) != files or safe_path(target).read_bytes() != previous:
+            if read_candidate_pair(candidate.parent, candidate.name) != files or safe_path(target).read_bytes() != previous:
                 raise ValidationError("Candidate or production changed during no-change verification")
             print("NO CHANGE: Reviewed candidate is byte-for-byte identical. Database and backups are unchanged.")
             prune_candidates(candidate, args.baseline_sha256)
@@ -691,8 +693,8 @@ def promote(args):
                 raise ValidationError("Production changed during promotion preparation")
             backups = safe_path(WORKSPACE / "backups")
             backups.mkdir(parents=True, exist_ok=True)
-            backup = verified_temp(backups, f"Odysseus_RoutingDB.lua.bak-sha256-{args.baseline_sha256}-", previous)
-            if read_candidate_pair(candidate.parent) != files or safe_path(target).read_bytes() != previous:
+            backup = verified_temp(backups, f"FlightRoutingDB.lua.bak-sha256-{args.baseline_sha256}-", previous)
+            if read_candidate_pair(candidate.parent, candidate.name) != files or safe_path(target).read_bytes() != previous:
                 raise ValidationError("Candidate or production changed during backup; refusing promotion")
             os.replace(temp, target)
         finally:

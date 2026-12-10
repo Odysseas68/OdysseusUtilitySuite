@@ -175,7 +175,15 @@ function Select-Candidate {
         throw 'Choose one of the displayed candidate numbers.'
     }
     $folder = Get-PathInside $folders[$number - 1].FullName $root
-    $database = Get-PathInside (Join-Path $folder 'Odysseus_RoutingDB.candidate.lua') $root
+    $names = @((Get-ChildItem -LiteralPath $folder -Force).Name)
+    $candidateName = 'FlightRoutingDB.candidate.lua'
+    if ($names -ccontains 'Odysseus_RoutingDB.candidate.lua') {
+        $candidateName = 'Odysseus_RoutingDB.candidate.lua'
+    }
+    if ($names.Count -ne 2 -or $names -cnotcontains $candidateName -or $names -cnotcontains 'review.json') {
+        throw 'Expected one routing candidate Lua file and its sibling review.json.'
+    }
+    $database = Get-PathInside (Join-Path $folder $candidateName) $root
     $review = Get-PathInside (Join-Path $folder 'review.json') $root
     $report = Get-Content -LiteralPath $review -Raw -Encoding UTF8 | ConvertFrom-Json
     if ($report.schema -cne 'ous-retail-taxi-routes-v1' -or $report.provenance.client -cne 'Retail' -or
@@ -283,7 +291,7 @@ function Show-RouteReview($Candidate, [switch]$ForPromotion) {
 function Invoke-RoutePromotion {
     $selected = Select-Candidate
     if (-not $selected -or -not (Show-RouteReview $selected -ForPromotion)) { Show-Cancelled; return }
-    Write-Host 'WARNING: This authorizes replacement of the development routing database if candidate bytes differ.' -ForegroundColor Yellow
+    Write-Host 'WARNING: This authorizes replacement of Data\FlightRoutingDB.lua in the development checkout if candidate bytes differ.' -ForegroundColor Yellow
     if ((Read-ConsoleInput 'Type YES to approve the reviewed changes') -cne 'YES' -or
         (Read-ConsoleInput 'Type PROMOTE to authorize production promotion') -cne 'PROMOTE') {
         Show-Cancelled

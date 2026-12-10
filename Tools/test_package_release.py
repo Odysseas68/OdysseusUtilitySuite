@@ -38,6 +38,9 @@ class ProductionSelectionTests(unittest.TestCase):
     def test_selects_both_clients_and_transitive_xml_dependencies(self):
         direct_entries = {
             "Core.lua": "",
+            "Data/FlightData.lua": "",
+            "Data/FlightRoutingDB.lua": "",
+            "Data/ReputationDB.lua": "",
             "Libs/Library.xml": "",
             "xpbar_delves.lua": " [AllowLoadGameType standard]",
             "Config2/OUS2Page_Delves.lua": " [AllowLoadGameType standard]",
@@ -55,6 +58,8 @@ class ProductionSelectionTests(unittest.TestCase):
         self.write("Libs/More.xml", '<Ui><Script file="Nested.lua"/></Ui>')
         self.write("Libs/Init.lua")
         self.write("Libs/Nested.lua")
+        for path in ("FlightData.lua", "Odysseus_RoutingDB.lua", "xpbar_data.lua", "Data/Unreferenced.lua"):
+            self.write(path, "-- Not listed in the TOC")
         self.write("Forever/Unreferenced.lua")
         self.write("Documentation/Research/Probe.lua")
         self.write("Documentation/Unapproved.md")

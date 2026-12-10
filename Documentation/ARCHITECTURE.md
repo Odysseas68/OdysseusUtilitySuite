@@ -652,20 +652,19 @@ Those results are static/mock evidence, not in-game validation, and were not rer
 
 # Current Technical Debt
 
+Shared generated databases load from Data/FlightData.lua, Data/ReputationDB.lua, and Data/FlightRoutingDB.lua in the existing TOC order.
+
 Known issues to resolve in focused patches:
 
 1. Some modules do not consistently enforce the master `OdysseusDB.modules.*` toggle.
 2. Utilities reset/master-toggle coverage still needs audit before relying on OUS2 reset semantics.
 3. `/ous2` command ownership should be confirmed and kept unambiguous.
-4. Flight data naming/casing should be reviewed:
-   - tree shows `FlightData.lua`
-   - old docs mention `flightdata.lua`
-5. Flight timing data still uses legacy global access patterns.
-6. Completed OUS2 module pages still require focused visual polish and in-game testing.
-7. General page is still mostly visual-only.
-8. `OUS2Utils.lua` is intentionally deferred until multiple pages reveal stable helper patterns.
-9. `OUSBanner.tga` remains pending recreation.
-10. Documentation should remain synchronized as Phase 5 polish and advanced controls evolve.
+4. Flight timing data still uses legacy global access patterns.
+5. Completed OUS2 module pages still require focused visual polish and in-game testing.
+6. General page is still mostly visual-only.
+7. `OUS2Utils.lua` is intentionally deferred until multiple pages reveal stable helper patterns.
+8. `OUSBanner.tga` remains pending recreation.
+9. Documentation should remain synchronized as Phase 5 polish and advanced controls evolve.
 
 ---
 

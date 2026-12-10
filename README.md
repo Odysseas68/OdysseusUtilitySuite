@@ -297,6 +297,8 @@ When The Coiled Huntress (item 244790) is equipped, its current Venom appears in
 
 ## Design Notes
 
+The TOC loads the generated databases from `Data/`. `FlightData.lua` contains flight timings, `FlightRoutingDB.lua` contains directed taxi routes, and `ReputationDB.lua` contains reputation metadata. See [development tools](Tools/README.md) for database maintenance.
+
 - Built for **WoW Retail 12.0+** (Midnight expansion)
 - Midnight-themed standalone configuration UI
 - Modular structure with minimal coupling between systems

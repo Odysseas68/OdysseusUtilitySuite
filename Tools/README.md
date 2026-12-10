@@ -45,7 +45,7 @@ The final database still contains 15,642 timings and matches the approved promot
 
 ### Direct Python commands
 
-The operator identifies the existing FlightData.lua as a database of Retail measurements. Export timings via OUS2 Flight Master on Retail and save a copy of the input under tmp/ous-data/retail-flight-times/inputs/. Keep the original export. The tool leaves both the input and production database intact during generation.
+The operator identifies the existing Data/FlightData.lua as a database of Retail measurements. Export timings via OUS2 Flight Master on Retail and save a copy of the input under tmp/ous-data/retail-flight-times/inputs/. Keep the original export. The tool leaves both the input and production database intact during generation.
 
     python -B Tools/update_retail_flight_times.py generate --client retail --input tmp/ous-data/retail-flight-times/inputs/export.txt
 
@@ -59,11 +59,11 @@ After explicit operator approval, use the candidate path and the two SHA-256 val
 
     python -B Tools/update_retail_flight_times.py promote --candidate <candidate-path> --candidate-sha256 <candidate-hash> --baseline-sha256 <baseline-hash> --confirm-production
 
-Promotion verifies the reviewed hashes and the current baseline, checks Lua syntax, creates and verifies a uniquely named backup under tmp/ous-data/retail-flight-times/backups/, and atomically replaces FlightData.lua in the development checkout. Review the resulting database diff before any release or deployment. Local inputs, reports, candidates and backups are ignored by Git. Run python -B -m unittest discover -s Tools -p test_update_retail_flight_times.py for the synthetic-fixture tests.
+Promotion verifies the reviewed hashes and the current baseline, checks Lua syntax, creates and verifies a uniquely named backup under tmp/ous-data/retail-flight-times/backups/, and atomically replaces Data/FlightData.lua in the development checkout. Review the resulting database diff before any release or deployment. Local inputs, reports, candidates and backups are ignored by Git. Run python -B -m unittest discover -s Tools -p test_update_retail_flight_times.py for the synthetic-fixture tests.
 
 After a successful replacement and byte verification, Python keeps the newest three backups in its checksum-named format, including the backup just created. Retention uses file modification time and filename to break ties. It checks each eligible file's SHA-256 before removal and leaves older unmarked, unrelated, linked or unverified files alone. Cleanup problems are reported separately from successful promotion.
 
-If a candidate is byte-identical to the reviewed baseline, promotion still verifies the hashes, then leaves FlightData.lua and all backups intact. A formatting-only change is reported separately and still requires the normal promotion approval.
+If a candidate is byte-identical to the reviewed baseline, promotion still verifies the hashes, then leaves Data/FlightData.lua and all backups intact. A formatting-only change is reported separately and still requires the normal promotion approval.
 
 After a verified replacement or a verified byte-identical promotion, Python also retires obsolete candidate pairs from the ignored Retail candidates directory. It keeps the newest three verified generated directories by report modification time, breaking ties by directory name. It also keeps the selected candidate and any older candidate whose reviewed baseline still matches the current database and whose bytes would change it. Those exceptions can leave more than three candidates. The tool checks the generated directory name, exact two-file layout, report metadata and candidate hash. Unrecognized, malformed, incomplete, modified or linked entries stay in place. The candidate and its report are retired as a pair, and cleanup failures are reported separately.
 
@@ -81,7 +81,7 @@ The launcher prefers PowerShell 7 from PATH and falls back to Windows PowerShell
 
     & '.\Tools\retail_taxi_routes.ps1'
 
-Flight Times maintains FlightData.lua from OUS2 timing exports. Taxi Routes maintains Odysseus_RoutingDB.lua from wow.export CSVs. The two Python engines, candidates, and backups are independent and both tools require Retail-only inputs.
+Flight Times maintains Data/FlightData.lua from OUS2 timing exports. Taxi Routes maintains Data/FlightRoutingDB.lua from wow.export CSVs. The two Python engines, candidates, and backups are independent and both tools require Retail-only inputs.
 
 ### Taxi routing workflow
 
@@ -90,9 +90,13 @@ Flight Times maintains FlightData.lua from OUS2 timing exports. Taxi Routes main
 3. Choose **Review existing candidates** for node and directed connection totals, signed growth, paginated changes, and warnings. Review includes validation outcomes, excluded node identities and zero-endpoint path IDs, technical details, and links to the full JSON and candidate directory. An edge always identifies its source and destination in order.
 4. Choose **Promote reviewed candidate**, select and review the exact candidate, then choose **Continue to production confirmation**. Type YES and PROMOTE exactly. A different token cancels. Python checks the reviewed candidate and baseline hashes and semantic changes, rejects a stale baseline or a modified candidate, validates Lua 5.1 syntax, verifies the backup, and replaces the development database atomically. A formatting-only change can still change file bytes. A verified byte-identical promotion leaves the database and all backups untouched.
 
-The report pairs Odysseus_RoutingDB.candidate.lua with review.json under the Git-ignored tmp/ous-data/retail-taxi-routes/candidates/. It records provenance, hashes, parsed CSV metadata, before/after counts, individual changes and validation concerns. The graph uses the existing node ID, label, directed edge and cost schema. The name filters, Labyrinth label exceptions, accepted identical duplicates and zero/filtered endpoint exclusions follow the legacy builder. Conflicting identities or costs, malformed records and missing positive endpoints abort generation.
+The report pairs FlightRoutingDB.candidate.lua with review.json under the Git-ignored tmp/ous-data/retail-taxi-routes/candidates/. It records provenance, hashes, parsed CSV metadata, before/after counts, individual changes and validation concerns. The graph uses the existing node ID, label, directed edge and cost schema. The name filters, Labyrinth label exceptions, accepted identical duplicates and zero/filtered endpoint exclusions follow the legacy builder. Conflicting identities or costs, malformed records and missing positive endpoints abort generation.
 
 Changed promotions keep the newly verified routing backup and up to two other verified recent backups under tmp/ous-data/retail-taxi-routes/backups/. Candidate housekeeping runs after successful changed or byte-identical promotion. It keeps the three newest verified pairs, the selected pair, and older changed candidates that are still actionable against the current baseline. Ties use the entry name after modification time. Unrecognized or unsafe paths, incomplete pairs, unexpected files and checksum failures leave the affected entries untouched. Cleanup problems are reported separately from promotion. Legacy Scripts files and working directories are separate.
+
+Historical routing pairs named Odysseus_RoutingDB.candidate.lua retain review support and may be promoted only through the same candidate hash, baseline hash, graph, Lua, and approval checks as new pairs. Generate a fresh candidate if those checks fail. Routing retention only recognizes the new candidate filename and checksum-named FlightRoutingDB.lua backups. Existing historical pairs and older backup names stay outside automatic cleanup. Timing candidate, backup, and report formats are unchanged.
+
+The local reputation generator at Scripts/scraper.py writes Data/ReputationDB.lua. Its inputs and workflow are unchanged.
 
     python -B Tools/build_retail_taxi_routes.py generate --client retail
     python -B Tools/build_retail_taxi_routes.py generate --client retail --nodes "D:\Exports\Taxi Nodes.csv" --paths "D:\Exports\Taxi Paths.csv"

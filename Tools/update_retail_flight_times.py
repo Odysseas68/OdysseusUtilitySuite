@@ -1,14 +1,14 @@
 """Maintain OUS's bundled Retail flight durations from an OUS2 Flight Master export.
 
 Generate reads a pasted UTF-8 export from tmp/ous-data/retail-flight-times/inputs/
-and the repository's FlightData.lua. It leaves both intact and writes a Lua
+and the repository's Data/FlightData.lua. It leaves both intact and writes a Lua
 candidate and JSON review report under that workspace's candidates/ directory.
 The operator declares Retail provenance. The export cannot verify client, build,
 locale, or mixed-client contents. Forever timings and perk adjustments are excluded.
 
 Promote requires explicit approval and the reviewed candidate and baseline
 SHA-256 hashes. It validates the candidate, verifies a unique backup under
-backups/, and atomically replaces FlightData.lua in this development checkout.
+backups/, and atomically replaces Data/FlightData.lua in this development checkout.
 Only after a verified replacement, keep the newest three checksum-named,
 verified backups. A byte-identical candidate leaves the database and backups intact.
 Both successful outcomes retire obsolete verified candidate pairs, preserving the
@@ -36,7 +36,7 @@ import tempfile
 
 
 ROOT = Path(__file__).resolve().parent.parent
-PRODUCTION = ROOT / "FlightData.lua"
+PRODUCTION = ROOT / "Data" / "FlightData.lua"
 WORKSPACE = ROOT / "tmp" / "ous-data" / "retail-flight-times"
 CANDIDATE_NAME = "FlightData.candidate.lua"
 REPORT_NAME = "review.json"
@@ -540,7 +540,7 @@ def main(argv=None):
     generation.add_argument("--client", choices=("retail",), required=True, help="Explicit declaration that all measurements are Retail")
     generation.add_argument("--build", help="Operator-declared client build, if known")
     generation.add_argument("--locale", help="Operator-declared export locale, if known")
-    promotion = commands.add_parser("promote", help="Replace FlightData.lua using the approved candidate and baseline hashes")
+    promotion = commands.add_parser("promote", help="Replace Data/FlightData.lua using the approved candidate and baseline hashes")
     promotion.add_argument("--candidate", type=Path, required=True, help="Path to a generated Lua candidate next to its review.json")
     promotion.add_argument("--candidate-sha256", required=True, help="Reviewed candidate SHA-256")
     promotion.add_argument("--baseline-sha256", required=True, help="Reviewed production baseline SHA-256")

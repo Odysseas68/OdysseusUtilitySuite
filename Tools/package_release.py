@@ -68,6 +68,7 @@ def code_path(name):
     rel = path.relative_to(ROOT)
     if path.suffix.lower() not in (".lua", ".xml") or not (
         len(rel.parts) == 1 or rel.parts[0] in ("Config2", "Libs", "Forever")
+        or (rel.parent == Path("Data") and path.suffix == ".lua")
     ):
         raise ValueError(f"Not approved production code: {name}")
     return path

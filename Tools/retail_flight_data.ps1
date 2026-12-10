@@ -35,8 +35,8 @@ while ($true) {
             '2' { & (Join-Path $PSScriptRoot 'retail_taxi_routes.ps1') -AsSubmenu }
             '3' {
                 Write-Host ' RETAIL FLIGHT DATA HELP' -ForegroundColor Cyan
-                Write-Host ' Flight Times uses OUS timing exports and maintains FlightData.lua.'
-                Write-Host ' Taxi Routes uses wow.export CSVs and maintains Odysseus_RoutingDB.lua.'
+                Write-Host ' Flight Times uses OUS timing exports and maintains Data/FlightData.lua.'
+                Write-Host ' Taxi Routes uses wow.export CSVs and maintains Data/FlightRoutingDB.lua.'
                 Write-Host ' Both workflows require review and explicit production confirmation.'
             }
             default { Write-Host 'WARNING: Choose one of the displayed menu options.' -ForegroundColor Yellow }

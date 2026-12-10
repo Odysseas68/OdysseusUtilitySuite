@@ -68,7 +68,8 @@ class TimingWorkflowTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
-        self.production = root / "FlightData.lua"
+        self.production = root / tool.PRODUCTION.relative_to(tool.ROOT)
+        self.production.parent.mkdir()
         self.workspace = root / "tmp" / "ous-data" / "retail-flight-times"
         self.input = self.workspace / "inputs" / "export.txt"
         self.input.parent.mkdir(parents=True)

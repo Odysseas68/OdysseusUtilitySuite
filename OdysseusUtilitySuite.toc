@@ -30,9 +30,9 @@ Core.lua
 # ==========================================
 # 3. DATABASES (Must load before the engines read them)
 # ==========================================
-FlightData.lua
-xpbar_data.lua
-Odysseus_RoutingDB.lua
+Data\FlightData.lua
+Data\ReputationDB.lua
+Data\FlightRoutingDB.lua
 AutoRemountSpells.lua
 StatsBarSpecPriority.lua
 OpenablesDB.lua

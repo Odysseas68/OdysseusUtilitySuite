@@ -315,7 +315,7 @@ Extract only after patterns stabilize across multiple pages:
 * [x] Verify Utilities master toggle coverage
 * [x] Verify Utilities reset coverage
 * [x] Resolve `/ous2` slash ownership
-* [x] Current file and TOC both use `FlightData.lua`; no rename is required
+* [x] Relocate shared generated databases to `Data/` and keep the TOC order and Lua table contracts
 * [x] Verify legacy flight data access: saved times, `SFT_FlightData`, then `OUS.FlightData` fallback remains supported; do not remove compatibility without separate authorization
 * [x] Migrate legacy Config.lua functionality into OUS2 where appropriate
 * [x] Migrate supported `xpbar_config.lua` functionality into the XP Bar and Delves OUS2 pages

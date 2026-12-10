@@ -432,7 +432,7 @@ function Invoke-ReviewedPromotion {
     $candidate = Select-Candidate
     if (-not $candidate) { return }
     if (-not (Show-ReviewMenu $candidate -ForPromotion)) { Show-Cancelled; return }
-    Write-Host "WARNING: Promotion may replace $repository\FlightData.lua after Python verifies the reviewed hashes." -ForegroundColor Yellow
+    Write-Host "WARNING: Promotion may replace $repository\Data\FlightData.lua after Python verifies the reviewed hashes." -ForegroundColor Yellow
     Write-Host "Reviewed candidate SHA-256  $($candidate.Report.candidate_sha256)" -ForegroundColor DarkGray
     Write-Host "Reviewed baseline SHA-256   $($candidate.Report.baseline_sha256)" -ForegroundColor DarkGray
     if ((Read-ConsoleInput 'Have you reviewed the candidate and its report? Type YES to confirm') -cne 'YES' -or

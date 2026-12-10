@@ -115,7 +115,7 @@ CreateInfoCard(
 
 CreateSectionHeader("Data Sources", -390)
 CreateInfoCard(
-    "Bundled route topology: Odysseus_RoutingDB.lua",
+    "Bundled route topology: Data/FlightRoutingDB.lua",
     "The generated routing database supplies taxi nodes and connections.",
     -416,
     42,
