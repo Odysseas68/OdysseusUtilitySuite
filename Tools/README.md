@@ -40,6 +40,78 @@ The existing --dry-run remains a read-only inventory listing. Running package_re
 
 Run python -B -m unittest discover -s Tools -p test_package_release.py for the packager's temporary-fixture tests.
 
+## OUS Deployment Manager
+
+Launch **Deployment Manager.bat** from Tools or run **Tools/deployment_manager.ps1** from the development checkout. The BAT prefers PowerShell 7 on PATH and falls back to Windows PowerShell 5.1 when unavailable. It respects the selected host's execution policy.
+
+The manager installs an **existing validated OUS ZIP and matching manifest**. Use an adjacent .manifest.json sidecar or select an explicit historical manifest. A valid archive without a matching manifest cannot be deployed. Preview binds approval to the archive and manifest hashes, target identity, and complete current inventory. Any change requires a fresh preview, even when the version label stays the same.
+
+Default targets are the OdysseusUtilitySuite addon directories under these two existing client layouts:
+
+- Retail — D:\Program Files\Blizzard\World of Warcraft\_retail_\Interface\AddOns\OdysseusUtilitySuite
+- Forever — D:\Program Files\Blizzard\World of Warcraft\_forever_\Interface\AddOns\OdysseusUtilitySuite
+
+The tool checks the packaged Interface for each client against the version components of that client's local Wow.exe. Windows process snapshots block mutations when Wow.exe is present, an unexpected Wow-prefixed image is detected, or enumeration fails. Both installed clients use Wow.exe. The tool repeats this check before the directory moves. Close WoW and keep it closed until the operation finishes. Process snapshots cannot prevent a concurrent launch or establish the identity of arbitrarily renamed executables.
+
+Preview and installed review are read-only. They identify new, changed, unchanged, obsolete, and unexpected files by content. A deployed directory is replaced rather than merged. Ordinary deployment requires **DEPLOY** and blocks unknown files and development workspace indicators. To migrate a target with development indicators, choose **MIGRATE**, review the full inventory, approve **MIGRATE** again for that plan, then confirm **DEPLOY**. The preserved workspace includes hidden and ignored files and stays outside AddOns. The manager refuses linked files, reparse points, protected-data paths, and named NTFS streams it cannot verify. WTF and SavedVariables are outside the tool's scope.
+
+### Backups, rollback, and recovery
+
+Each operation has its own ignored directory at tmp/ous-deploy/<client>/<transaction-id>/. The manager verifies the full byte inventory in backup/ before changing an existing target. For replacement, it moves the live directory to original/ and then renames candidate/ into place. The original and its verified backup are both retained. This requires extra disk space and a shared volume for the checkout and target. The original rename preserves the original filesystem object. The backup verification covers file membership, primary data bytes, and empty directories. It does not certify ACLs or other filesystem metadata.
+
+The transaction.json journal records preparation, backup verification, directory moves, verification, and failure or recovery state. The two renames are separate operations. An interruption can temporarily leave the active addon absent. On a replacement error the manager attempts to restore the known original and reports the result. Unfinished transactions block later writes for that target. Use **Preview or recover an interrupted transaction** and **RECOVER** after checking the reported paths. Files that cannot be matched to the journal require manual review. Backups and recovery material have no automatic retention or deletion.
+
+Rollback verifies the selected backup, binds it to the original client and target identity, and preserves the current installation before applying the verified backup. Confirm with **ROLLBACK**. A fresh installation has no prior backup. Its rollback is available only while the live installation still matches the recorded deployed inventory. Rollback then moves it out of AddOns and retains it in a new transaction. Both-target deployment preflights both targets before starting. If the second fails after the first succeeds, the first remains installed. Review and roll back that target separately if required.
+
+### Direct Python commands
+
+The CLI emits structured JSON. A mutation that fails or partially succeeds exits nonzero and includes the target results and available recovery paths. Preview can return successfully with blockers in the JSON so the operator can review them.
+
+    python -B Tools/deploy_addon.py preview --target both --package <zip> --manifest <manifest>
+    python -B Tools/deploy_addon.py review --target retail --package <zip> --manifest <manifest>
+    python -B Tools/deploy_addon.py deploy --target retail --package <zip> --manifest <manifest> --plan-sha256 <review-hash> --confirm DEPLOY
+    python -B Tools/deploy_addon.py backups --target retail
+    python -B Tools/deploy_addon.py verify-backup --target retail --backup-id <id>
+    python -B Tools/deploy_addon.py rollback-preview --target retail --backup-id <id>
+    python -B Tools/deploy_addon.py rollback --target retail --backup-id <id> --plan-sha256 <review-hash> --confirm ROLLBACK
+    python -B Tools/deploy_addon.py recover-preview --target retail --transaction-id <id>
+    python -B Tools/deploy_addon.py recover --target retail --transaction-id <id> --plan-sha256 <review-hash> --confirm RECOVER
+
+Omit the ZIP and manifest from review for inventory-only output. Omit --manifest with a package only if its versioned sidecar is adjacent. Preview a migration using --migration. To execute it, also include --migration and --migration-plan-sha256 with the same reviewed migration hash. Submit mutation commands only after the operator has approved that exact plan and target.
+
+### Isolated operator acceptance
+
+Use an existing verified ZIP and matching manifest with the expected fixture interfaces. Create a fresh fixture with this PowerShell setup from the development checkout:
+
+    $fixture = Join-Path $PWD ('tmp\ous-deploy-fixtures\acceptance-' + [guid]::NewGuid().ToString('N'))
+    foreach ($client in @('_retail_', '_forever_')) {
+        $root = Join-Path $fixture $client
+        New-Item -ItemType Directory -Path (Join-Path $root 'Interface\AddOns') -Force | Out-Null
+        $interface = if ($client -eq '_retail_') { '120107' } else { '16001' }
+        Set-Content -LiteralPath (Join-Path $root 'interface.txt') -Encoding Ascii -Value $interface
+    }
+    & '.\Tools\deployment_manager.ps1' -FixtureRoot $fixture
+
+Confirm the title shows **ISOLATED FIXTURE**. Preview both targets, cancel a Retail deployment with lowercase deploy, then approve DEPLOY to the fixture. Review the installed files against the same ZIP, then use the backup manager to preview and approve the fresh-install ROLLBACK. Confirm the fixture addon directory was removed from fixture AddOns and the rollback transaction retained its backup. For a CLI-only preview of the same fixture:
+
+    python -B Tools/deploy_addon.py --fixture-root "$fixture" preview --target both --package <zip> --manifest <manifest>
+
+Run python -B -m unittest discover -s Tools -p test_deploy_addon.py for disposable coverage, including synthetic migration, process refusal, rollback, interrupted replacement, and preservation of protected files. Real installation mutation and operator acceptance were outside automated validation.
+
+### Task 3F and 3F.1 acceptance
+
+The operator passed all nine isolated acceptance checks, including fresh deployment and fresh-install rollback, replacement and rollback, ordinary deployment refusal for a development workspace, and explicit synthetic workspace migration. The operator reran all 23 deployment regressions successfully. The migration preserved 124 files in its verified backup and 124 in the renamed original, and installed 120 manifest-listed files. Both actual WoW installations were outside test scope.
+
+Read-only follow-up traced the reported LICENSE hashes to the retained ZIP, manifest, and fixture transactions. The second fresh deployment journal ended in verified with the 1,212-byte LICENSE and all 120 files matching the package inventory. The later replacement preserved the same directory identity and a 1,292-byte LICENSE. Its contents were the packaged bytes followed by two identical lines, each consisting of the ASCII text OUS isolated rollback acceptance test. followed by CRLF. Hashing the in-memory prefix through the first appended line reproduced the earlier reported hash exactly.
+
+| Reproduced contents | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Packaged LICENSE | 1,212 | 0cfc0c6201418d943abfbfec1615e67eb2144cf62f9ffb89a10eb2d8d41a211b |
+| Package plus one CRLF-terminated line | 1,252 | 6b11009ef50c9aa2ce48c847d1cfb32a32570cfa813f3d4236ec16dc0557aa37 |
+| Package plus two CRLF-terminated lines | 1,292 | 57c05edde45f3d6a6339b945f38c369158096507ff5b824266e7a73e1f5d2da1 |
+
+The preserved evidence does not establish who wrote the first appended line, which command wrote it, or exactly when it was written. The deployment verification rereads the live file hashes before writing the verified journal state. The investigation found no deployment defect and did not block acceptance.
+
 ## Retail flight times
 
 ### Windows console
