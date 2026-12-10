@@ -1,6 +1,6 @@
 -- Addon   : OdysseusUtilitySuite
 -- File    : Config2\OUS2Page_Changelog.lua
--- Version : 2026.12.09
+-- Version : 2026.12.10
 -- Desc    : OUS2 compact read-only release notes viewer
 -- ================================================
 
@@ -33,6 +33,19 @@ local CHANGELOG_SOURCE = [=[
 # Changelog
 
 All notable changes to **Odysseus Utility Suite** will be documented in this file.
+
+## [Version 1.1.3 - 2026-12-10]
+
+### Changed
+
+- Updated bundled Retail flight timings to 15,642 records with 42 additions, three updated durations, and five legacy aliases removed.
+- Moved the bundled flight timing, taxi routing, and reputation databases into Data/. The taxi graph and reputation data are unchanged.
+
+### Notes
+
+- Added local maintenance managers for Retail flight data, package verification, and deployment with backup and rollback. These tools are kept in the development checkout.
+
+---
 
 ## [Version 1.1.2 - 2026-12-09]
 

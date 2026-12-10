@@ -12,7 +12,7 @@ OUS-owned code is licensed under the [MIT License](LICENSE). Bundled libraries a
 
 ## Versioning
 
-Current addon version **1.1.2**, build **2026-12-09**. OUS adopted Semantic Versioning 2.0.0 in v1.1.0. In **MAJOR.MINOR.PATCH**, MAJOR indicates breaking changes to documented compatibility, MINOR indicates compatible features or public API deprecations, and PATCH indicates compatible fixes. [Semantic Versioning 2.0.0 specification](https://semver.org/)
+Addon version **1.1.3**, build **2026-12-10**. OUS adopted Semantic Versioning 2.0.0 in v1.1.0. In **MAJOR.MINOR.PATCH**, MAJOR indicates breaking changes to documented compatibility, MINOR indicates compatible features or public API deprecations, and PATCH indicates compatible fixes. [Semantic Versioning 2.0.0 specification](https://semver.org/)
 
 ## Modules
 

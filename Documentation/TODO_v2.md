@@ -539,6 +539,21 @@ Exit Criteria:
 - [x] Record the operator's v1.1.0 licensing decision and the residual uncertainty in the [dependency release record](THIRD_PARTY_DEPENDENCIES.md).
 - [ ] Obtain separate staging and ZIP approval for the revised package.
 
+## v1.1.3 production checkpoint
+
+- [x] Task 4A complete. Prepared the approved v1.1.3 package.
+- [x] Task 4B complete. Finished preflight and blocker resolution.
+- [x] Task 4C complete. Verified Retail migration and Forever deployment.
+- [x] Task 4D accepted. Recorded bounded operator runtime acceptance for both clients.
+- [x] Task 4E synchronized [production acceptance and evidence status](../Tools/README.md#v113-production-deployment-and-native-acceptance). The operator confirmed intentionally deleting the six temporary console transcripts after successful deployment.
+- [x] Task 4F complete. Reviewed recovery dependencies and storage. No retirement was eligible under the standing policy.
+- [x] Task 4F.1 complete. Retired only the cancelled Retail transaction under a one-time operator-approved exception. Preserved local historical evidence and recovered 128,247,501 logical bytes in `tmp/`. Both successful transactions remained protected at the close of that task.
+- [x] Task 4F.2 complete. Retired the verified Retail migration transaction under explicit operator approval, including the accepted loss of pre-migration rollback. Kept the archive journal, both locks, and Forever's verified recovery generation. Retail intentionally has zero retained generations.
+- [x] Task 4G documentation and publication handoff authorized. Release notes and accepted production artifacts are the publication inputs.
+- [ ] **Backup & Retention Management.** Design one complete runtime-only rollback copy per client without permanent duplicate backup and original trees. Use historical verified ZIPs for older published versions. Report unexpected installed content and preserve migration safeguards. Avoid replacements and new rollback generations for verified identical packages. Preserve unresolved recovery components and lightweight journals. Keep dependency checks and retirement approvals explicit. Automatic retention, runtime-only filtering, no-op deployment, and component simplification are future work.
+
+For the planned scrollbar and UI consistency audit, investigate the recovered Retail Changelog clipping only if it can be reproduced or supported by new evidence. The top of the content and upper scrollbar arrow were initially hidden and returned after moving and resizing OUS2. Reload and relog did not reproduce it. The cause is unconfirmed and implementation is deferred.
+
 ## Deferred Forever work
 
 - Audit existing modules on Forever after release, starting with the reported Fishing Tracker differences. Prefer shared compatibility fixes where practical.

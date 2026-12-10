@@ -7,6 +7,8 @@ description: Prepare the OUS release ZIP, publish the Git commit and annotated t
 
 Follow [AGENTS.md](../../../AGENTS.md) and perform only the authorized phase and actions. One approval can cover all named actions in a phase. Stop on an unexpected change, failed check, conflicting tag or release asset, or unresolved release blocker. Report the exact state reached, preserve existing work and artifacts, and resolve the blocker before advancing. Published releases are immutable. Corrections require a new approved version.
 
+Apply the [WTF and SavedVariables exclusion](../../../AGENTS.md#wtf-and-savedvariables-exclusion) during release preparation, packaging, and verification. Keep file selection and verification within the authorized source tree and release artifacts.
+
 ## Reuse validation
 
 Successful checks remain valid until relevant inputs or implementation change. Repeat only checks justified by a change, failure, unexpected result, or concrete risk. Reuse earlier regression and acceptance evidence during publication, along with the approved ZIP. Scope runtime checks to affected clients and functionality. A client-exclusive change does not automatically require runtime testing on the other client. Test shared changes proportionately across supported clients. Keep operator-reported native acceptance distinct from offline results and record untested limits.
@@ -22,6 +24,8 @@ Successful checks remain valid until relevant inputs or implementation change. R
 7. Record existing scoped acceptance and obtain an operator smoke test where appropriate before advancement. Stop for operator approval of Phase 2.
 
 Distribute only the approved production inventory. Exclude Git metadata, `AGENTS.md`, `Documentation/` including research, repository README and changelog, tools, scripts, tests, probes, local settings, backups, temporary files, release outputs, and the staging manifest. Keep research local and Git-ignored.
+
+Production deployment has a separate operator approval boundary. Prefer standalone Windows PowerShell outside Codex for approved production execution from the canonical checkout. Follow [Deployment Manager guidance](../../../Tools/README.md#ous-deployment-manager), keep the exact reviewed plan checks, and retain production evidence locally. Production success and native acceptance leave publication subject to its own approval. Apply the [operator-managed retention policy](../../../AGENTS.md#temporary-workspace-retention). Retain one verified previous runtime installation snapshot per client under normal completed operations. Use historical verified ZIPs for older published releases. Preserve extra components for unresolved operations and obtain explicit approval before retiring any exact path. The current manager retains full backup and original trees. Runtime-only retention, identical-package no-op handling and recovery simplification are future work. Development and packaging work do not trigger production recovery backups.
 
 ## Phase 2 — Git publication
 
